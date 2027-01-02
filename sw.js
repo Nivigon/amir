@@ -380,7 +380,8 @@ async function networkFirst(event, cacheName) {
   // cache loopt op de achtergrond door. Eerst wachtte de race hieronder op het bewaren van het hele bestand (ruim
   // 2 MB ingepakt), en op een trage lijn won de oude versie uit de cache het dan van NET_WACHT, ook als de server
   // allang een nieuwere had gestuurd. Dat was de oude datum linksboven na een gewone herlaad.
-  const net = fetch(req.mode === 'navigate' ? new Request(req.url, { cache: 'no-cache' }) : req).then((res) => {
+  // snij/maten.js hoort bij de sprites van nu, dus ook die niet uit de HTTP-cache.
+  const net = fetch(req.mode === 'navigate' || req.url.endsWith('/snij/maten.js') ? new Request(req.url, { cache: 'no-cache' }) : req).then((res) => {
     if (res && res.ok) event.waitUntil(cache.put(req, res.clone()).catch(runtimeFout));
     return res;
   });
@@ -439,7 +440,7 @@ self.addEventListener('message', (event) => {
  */
 // Een bijgesneden sprite (snij/, tools/gen-snij.py) staat in de lijst in plaats van zijn volle plaatje: voor de set en het
 // deel telt het pad van dat plaatje.
-const zonderSnij = (rel) => (rel.indexOf('snij/') === 0 ? rel.slice('snij/'.length) : rel);
+const zonderSnij = (rel) => (rel.indexOf('snij/') === 0 ? rel.slice('snij/'.length).replace(/\.\d+_\d+_\d+_\d+\.png$/, '.png') : rel);
 function voorSet(assets, set, grootOok = []) {
   if (!set) return assets;
   const klein = new Set();

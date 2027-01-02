@@ -15,7 +15,7 @@ if (!chromium){ console.error('offline_test: Playwright ontbreekt'); process.exi
 
 const ROOT = path.dirname(__dirname);
 const M = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
-const zonderSnij = r => r.replace(/^snij\//, ''), kaal = r => zonderSnij(r).replace(/^klein\//, '');   // een bijgesneden sprite (snij/) telt als zijn volle plaatje
+const zonderSnij = r => (r.startsWith('snij/') ? r.slice(5).replace(/\.\d+_\d+_\d+_\d+\.png$/, '.png') : r), kaal = r => zonderSnij(r).replace(/^klein\//, '');   // een bijgesneden sprite (snij/) telt als zijn volle plaatje
 const isTest = r => M.alleenTest.some(p => kaal(r).startsWith(p));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
 let fouten = 0;

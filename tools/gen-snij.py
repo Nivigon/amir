@@ -35,6 +35,12 @@ LOONT = 6                                # en elke byte erbij op schijf minstens
 BOEK = os.path.join(UIT, 'bron.json')    # pad -> [hash van de bron, maten of null], zodat alleen het nieuwe opnieuw gaat
 
 
+def naam(pad, m):
+    """Het gesneden bestand. De plek staat in de naam: past een oude snij/maten.js (cache) niet meer bij het bestand, dan bestaat het niet
+    en neemt het spel het volle plaatje, in plaats van de sprite op de verkeerde plek te tekenen."""
+    return '%s/%s.%d_%d_%d_%d.png' % (UIT, pad[:-4], m[0], m[1], m[4], m[5])
+
+
 def paden():
     for m in MAPPEN:
         for d, mappen, namen in os.walk(os.path.join(ROOT, m)):
@@ -68,7 +74,7 @@ def gelijk(a, b):
 
 
 def terug(pad, m):
-    with Image.open(os.path.join(ROOT, UIT, pad)) as k:
+    with Image.open(os.path.join(ROOT, naam(pad, m))) as k:
         heel = Image.new('RGBA', (m[4], m[5]))
         if k.size != (m[2], m[3]):
             return None
@@ -84,8 +90,7 @@ def hashvan(pad):
 def snij(taak):
     pad, oud = taak
     h = hashvan(pad)
-    doel = os.path.join(ROOT, UIT, pad)
-    if oud and oud[0] == h and (oud[1] is None or os.path.exists(doel)):
+    if oud and oud[0] == h and (oud[1] is None or os.path.exists(os.path.join(ROOT, naam(pad, oud[1])))):
         return pad, oud[0], oud[1], False
     with Image.open(os.path.join(ROOT, pad)) as im:
         im.load()
@@ -104,10 +109,11 @@ def snij(taak):
             k.paste(im.crop((v[0], v[1], min(im.width, v[0] + v[2]), min(im.height, v[1] + v[3]))), (0, 0))
         else:
             k = im.crop((v[0], v[1], v[0] + v[2], v[1] + v[3]))
+        m = v + list(im.size)
+        doel = os.path.join(ROOT, naam(pad, m))
         os.makedirs(os.path.dirname(doel), exist_ok=True)
         extra = {'transparency': im.info['transparency']} if 'transparency' in im.info else {}
         k.save(doel, optimize=True, **extra)
-        m = v + list(im.size)
         t = terug(pad, m)
         if t is None or not gelijk(im, t):
             raise SystemExit('snij: %s is na het snijden niet gelijk aan het origineel' % pad)
@@ -161,11 +167,11 @@ def main():
         if g in nieuw:
             nieuw[p] = nieuw[g][:2] + ([g] if nieuw[g][1] else [])
     # opruimen wat geen bron meer heeft of niet meer loont
-    houd = {p for p, m in nieuw.items() if m[1] and len(m) < 3}
+    houd = {naam(p, m[1]) for p, m in nieuw.items() if m[1] and len(m) < 3}
     weg = 0
     for d, _, namen in os.walk(os.path.join(ROOT, UIT)):
         for x in namen:
-            rel = os.path.relpath(os.path.join(d, x), os.path.join(ROOT, UIT)).replace(os.sep, '/')
+            rel = os.path.relpath(os.path.join(d, x), ROOT).replace(os.sep, '/')
             if x.endswith('.png') and rel not in houd:
                 os.remove(os.path.join(d, x))
                 weg += 1
@@ -184,7 +190,7 @@ def main():
         f.write('\n};\n')
     px = sum(m[1][4] * m[1][5] for m in nieuw.values() if m[1])
     na = sum(m[1][2] * m[1][3] for m in nieuw.values() if m[1])
-    kb = sum(os.path.getsize(os.path.join(ROOT, UIT, p)) for p in houd)
+    kb = sum(os.path.getsize(os.path.join(ROOT, p)) for p in houd)
     print('%d plaatjes, %d gesneden (%d nieuw, %d opgeruimd), %d zonder kopie uit klein/' % (len(lijst), len(houd), n, weg, sum(len(m) > 2 for m in nieuw.values())))
     print('uitgepakt %d naar %d MB, op schijf %d MB erbij' % (px * 4 / 2**20, na * 4 / 2**20, kb / 2**20))
 

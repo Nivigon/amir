@@ -6,12 +6,14 @@ Even scherp: er gaat alleen weg wat helemaal doorzichtig is.
 
 ## Hoe het werkt
 
-- `tools/gen-snij.py` maakt `snij/<zelfde pad>` en `snij/maten.js` (per plaatje `x y b h B H`: de plek van de snede en de volle
+- `tools/gen-snij.py` maakt `snij/<zelfde pad>.x_y_B_H.png` en `snij/maten.js` (per plaatje `x y b h B H`: de plek van de snede en de volle
   maat). `gen-offline-manifest.py` draait hem vanzelf; ongewijzigde plaatjes slaat hij over (`snij/bron.json`: de hash van de bron).
 - `SNIJ` staat bovenaan `index.html`, voor alle andere haken op plaatjes. Een los plaatje (`new Image()`) krijgt het gesneden
   bestand; `src`, `currentSrc`, `naturalWidth` en `width` geven nog steeds het volle plaatje, en `drawImage`, `createPattern`,
   `texImage2D` en `createImageBitmap` zetten hem op zijn plek. Tekencode hoeft er dus niets van te weten.
 - Een `<img>` in de pagina (`createElement('img')`, innerHTML) houdt het volle bestand, want dat tekent de browser zelf.
+- De plek staat in de bestandsnaam: een `maten.js` uit een oude cache vraagt dan een bestand dat niet meer bestaat en valt terug op het
+  volle plaatje, in plaats van de sprite scheef te tekenen.
 - Ontbreekt `snij/maten.js`, een gesneden bestand, of klopt zijn maat niet: dan laadt hij het volle plaatje (`SNIJ.terug` telt dat).
 - Een `fetch` die alvast laadt (`WAPV`) gaat door `snijPad`, anders haalt hij het bestand dat het spel niet gebruikt.
 - `mkZonen` loopt alleen de snede na.
@@ -29,3 +31,8 @@ geheugen scheelt (`DEEL`, `LOONT`). Een klein plaatje dat hetzelfde bestand is a
 - `node tools/snij_test.js`: een steekproef op allerlei maten, gedraaid, als masker en als patroon, en de terugval.
 - `node tools/snij_beeld_test.js --kaart ishmul --wapen speer`: hele schermen uit een potje, gesneden tegen vol. Op de helft of kleiner
   kan een rand een fractie van een pixel schelen: de browser rekt een oneven plaatje zelf iets op, en de snede niet.
+
+## Let op bij live zetten
+
+Wie alles voor offline gedownload had, raakt bij de eerste keer online de volle plaatjes kwijt (ze staan niet meer in de lijst) en moet
+de download opnieuw doen: ongeveer 550 MB voor de grote set.

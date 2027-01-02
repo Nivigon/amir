@@ -5150,7 +5150,7 @@ function snijZoek(v){
   let D = SNIJ.map.get(dir);
   if (D === undefined){                              // een map pas uitpakken als er iets uit gevraagd wordt
     const t = SNIJ_MATEN[dir]; D = null;
-    if (t){ D = new Map(); for (const r of t.split('\n')){ const [n, m, groot] = r.split('|'); D.set(n, { pad: 'snij/' + (groot ? dir.slice(6) : dir) + n + '.png', m: m.split(' ').map(Number) }); } }
+    if (t){ D = new Map(); for (const r of t.split('\n')){ const [n, m, groot] = r.split('|'); const M = m.split(' ').map(Number); D.set(n, { pad: 'snij/' + (groot ? dir.slice(6) : dir) + n + '.' + M[0] + '_' + M[1] + '_' + M[4] + '_' + M[5] + '.png', m: M }); } }
     SNIJ.map.set(dir, D);
   }
   const e = D && D.get(p.slice(i, -4));
@@ -5177,6 +5177,8 @@ const snijPad = v => { const e = snijZoek(v); return e ? e.pad + e.staart : v; }
       this._snijVol = new URL(v, document.baseURI).href; this._snij = e.m;
       SRC.set.call(this, e.pad + e.staart);
     } });
+  const haalWeg = P.removeAttribute;                 // een vrijgegeven plaatje heeft geen adres meer
+  P.removeAttribute = function(k){ if (k === 'src') this._snij = null; return haalWeg.apply(this, arguments); };
   Object.defineProperty(P, 'currentSrc', { configurable: true, enumerable: CUR.enumerable, get(){ return this._snij ? this._snijVol : CUR.get.call(this); } });
   const maat = (k, d, natief, i) => Object.defineProperty(P, k, { configurable: true, enumerable: d.enumerable, set: d.set,
     get(){ const m = this._snij; return m ? (natief.get.call(this) ? m[i] : 0) : d.get.call(this); } });
@@ -27925,8 +27927,14 @@ function bavKaderVooraf(img){
   // Uit de blob, niet uit het <img>: van een <img> pakt Chromium hem toch op de hoofddraad uit. Het
   // bestand komt uit de cache (het plaatje is al binnen). De verkleining rekent net iets anders af dan
   // drawImage, dus een cel extra marge (ruim), zodat de hitbox nooit krapper is dan met bavKader.
-  fetch(img.currentSrc || img.src).then(r => r.ok ? r.blob() : Promise.reject())
-    .then(bl => createImageBitmap(bl, { resizeWidth: cw, resizeHeight: ch, resizeQuality: 'low' }))
+  const sn = img._snij, kx = sn ? cw / sn[4] : 1, ky = sn ? ch / sn[5] : 1;
+  fetch(snijPad(img.currentSrc || img.src)).then(r => r.ok ? r.blob() : Promise.reject())
+    .then(bl => createImageBitmap(bl, { resizeWidth: sn ? Math.max(1, Math.round(sn[2] * kx)) : cw, resizeHeight: sn ? Math.max(1, Math.round(sn[3] * ky)) : ch, resizeQuality: 'low' }))
+    .then(bm => {                                    // bijgesneden (SNIJ): terug op zijn plek in het hele frame
+      if (!sn) return bm;
+      const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+      c.getContext('2d').drawImage(bm, sn[0] * kx, sn[1] * ky, sn[2] * kx, sn[3] * ky); bm.close(); return c;
+    })
     .then(bm => {
       if (!bavKaders.has(img)){ let kd = null; try { kd = bavKaderMeet(img, bm, 2); } catch (e) {} bavKaders.set(img, kd); }
       if (bm.close) bm.close();

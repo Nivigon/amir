@@ -17,6 +17,7 @@ import hashlib
 import importlib
 import json
 import os
+import re
 import sys
 
 import decor_webp
@@ -161,9 +162,13 @@ ALLEEN_TEST = {
 }
 
 
+def zonder_snij(rel: str) -> str:
+    """Een bijgesneden sprite (tools/gen-snij.py) hoort bij hetzelfde als zijn volle plaatje: snij/a/b.16_0_594_301.png is a/b.png"""
+    return re.sub(r'\.\d+_\d+_\d+_\d+\.png$', '.png', rel[len('snij/'):]) if rel.startswith('snij/') else rel
+
+
 def kaal_pad(rel: str) -> str:
-    if rel.startswith('snij/'):              # een bijgesneden sprite (tools/gen-snij.py) hoort bij hetzelfde als zijn volle plaatje
-        rel = rel[len('snij/'):]
+    rel = zonder_snij(rel)
     return rel[len('klein/'):] if rel.startswith('klein/') else rel
 
 
@@ -217,7 +222,7 @@ def met_snij(files):
     uit = {}
     for rel, size in files:
         e = m.get(rel)
-        doel = rel if not (e and e[1]) else 'snij/' + (e[2] if len(e) > 2 else rel)
+        doel = rel if not (e and e[1]) else gen_snij.naam(e[2] if len(e) > 2 else rel, e[1])
         uit[doel] = size if doel == rel else os.path.getsize(os.path.join(ROOT, doel))
     return sorted(uit.items())
 
@@ -250,9 +255,6 @@ def main():
     # speelt er maar één van, dus de service worker haalt ook maar één set binnen.
     # Hier alvast uitrekenen hoeveel bytes dat per set is, zodat het startmenu de
     # juiste download kan noemen.
-    def zonder_snij(rel):
-        return rel[len('snij/'):] if rel.startswith('snij/') else rel
-
     klein = {zonder_snij(rel)[len('klein/'):] for rel, _ in assets if zonder_snij(rel).startswith('klein/')}
 
     def in_set(rel, set_naam):
