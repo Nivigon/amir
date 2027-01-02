@@ -71,17 +71,24 @@ const srv = http.createServer((q, r) => {
       const raf = () => new Promise(requestAnimationFrame), ms = n => new Promise(r => setTimeout(r, n)), tot = async (f, n = 600) => { for (let i = 0; i < n && !f(); i++) await raf(); return !!f(); }, d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), C = pvp.coop, o = { outfit: vaOutfitNu().id };
       const spawn = mpcSpawn; mpcSpawn = () => {}; lives = 5; C.rij = []; C.fase = 'golf'; for (const q of MPC_LIJSTEN) q.l().length = 0;
       const zet = x => { const s = [].concat(mpcMaak({ k: 'bandiet' }, x, 1, 0))[0]; mpcNaMaak(s, { k: 'bandiet' }, null); s.x = x; s.base = 0; s.rust = 99; s.sneakVast = true; return s; };
-      world = -1700; ph = 0; facing = -1; const s = zet(-1700 - .8 * islotA()); s.hp = .5; await tot(() => finVel('gewoon')); await ms(200); world = -1700; s.x = world - .8 * islotA(); facing = -1; const r0 = C.ronde;
+      world = -1700; ph = 0; facing = -1; const s = zet(-1700 - .8 * islotA()); s.hp = .5; await tot(() => finVel('gewoon')); await ms(200); ardhiZakken.finLaatst = [true]; ardhiZakken.finLang = [true]; world = -1700; s.x = world - .8 * islotA(); facing = -1; const r0 = C.ronde;
       d('keydown', 'f'); await raf(); d('keyup', 'f'); o.start = await tot(() => finR, 200); if (!o.start) return { ...o, waarom: [mpcLevend(), C.fase, finZelf(s), finVlak(s), vsVast()] };
       s.sneakVast = false; o.v = fin.v; o.laatst = finR.laatst; const t = C.t, B = zet(world + 300); B.sneakVast = false; B.rust = 0; const bx = B.x; await ms(2500); o.stil = C.t === t && B.x === bx && finR.vries; o.leeft = mpcLeeft(s) && C.fase === 'golf'; bandieten.splice(bandieten.indexOf(B), 1);
       d('keydown', 'Escape'); d('keyup', 'Escape'); await ms(100); const ft = finR.t; await ms(400); o.pauze = paused && finR.t === ft; d('keydown', 'Escape'); d('keyup', 'Escape'); window.__klaar = true; await tot(() => !finR, 2000); await ms(300); o.na = [s.state, C.kills, lives, C.ronde - r0];
-      // hoe vaak: 60 ronden lang, elke ronde 12 kansen midden in het gevecht en een laatste
-      const lv = mpcLevend, tel = { tussen: 0, laatst: 0, dubbel: 0 }; C.fin = null; for (const k in ardhiZakken) if (k.startsWith('fin')) delete ardhiZakken[k]; const eerst = [];
-      for (let r = 1; r <= 60; r++){ C.ronde = r; let n = 0; C.fase = 'golf'; for (let i = 0; i < 12; i++){ C.rij = [1]; if (finBeurt(s)){ tel.tussen++; n++; } } C.rij = []; mpcLevend = () => ({ n: 1 }); const l = finBeurt(s); mpcLevend = lv; if (r === 1) eerst.push(l || n > 0); if (l){ tel.laatst++; n++; } if (n > 1) tel.dubbel++; }
-      o.tel = tel; o.eerst = eerst[0]; mpcSpawn = spawn; return o;
+      { C.fin = null; C.fase = 'golf'; C.rij = [1]; for (const q of MPC_LIJSTEN) q.l().length = 0; const k = zet(-1700 - .8 * islotA()); k.hp = .5; await tot(() => finVel('gewoon')); await ms(300); ardhiZakken.finTussen = [true]; ardhiZakken.finLaatst = [true]; ardhiZakken.finLang = [false]; world = -1700; ph = 0; k.x = world - .8 * islotA(); facing = -1; await tot(() => finZelf(k) && !vsVast() && !vsKlap, 300); for (let i = 0; i < 4 && !finR; i++){ world = -1700; k.x = world - .8 * islotA(); k.hp = .5; facing = -1; d('keydown', 'f'); await raf(); d('keyup', 'f'); await tot(() => finR || k.state === 'dood', 60); } const v = finR && fin.v, t0 = performance.now(), vr = finR && finR.vries; await tot(() => !finR, 900); await ms(200); o.kort = [v, vr && k.state === 'dood', +((performance.now() - t0) / 1000).toFixed(1)]; C.rij = []; }
+      // hoe vaak: 400 potjes van 20 minuten (18 ronden), met de kansen uit de testlog van 1-1-2027: zo'n 6,5 keer per potje kan hij (4 keer bij de laatste, 2,5 ertussen)
+      const lv = mpcLevend, tel = { potjes: 400, n: 0, min: 99, max: 0, dubbel: 0, lang: 0 }, P = 400;
+      for (let g = 0; g < P; g++){
+        C.fin = null; for (const k in ardhiZakken) if (k.startsWith('fin')) delete ardhiZakken[k]; let n = 0;
+        for (let r = 1; r <= 18; r++){ C.ronde = r; C.fase = 'golf'; let q = 0; C.rij = [1]; for (let i = 0; i < 3; i++) if (Math.random() < 2.5 / 54 && finBeurt(s)) q++;
+          C.rij = []; mpcLevend = () => ({ n: 1 }); if (Math.random() < 4 / 18 && finBeurt(s)) q++; mpcLevend = lv; if (q > 1) tel.dubbel++; n += q; }
+        tel.n += n; tel.min = Math.min(tel.min, n); tel.max = Math.max(tel.max, n); for (let i = 0; i < n; i++) if (ardhiKnikker('finLang', ...BRB_BEURT.lang)) tel.lang++;
+      }
+      tel.gem = +(tel.n / P).toFixed(2); tel.deelLang = +(tel.lang / tel.n).toFixed(3); C.ronde = r0;
+      o.tel = tel; mpcSpawn = spawn; return o;
     });
     meld(u.start && u.v === 'lang' && u.laatst && u.outfit === 'vu10', 'Survival alleen: de laatste van de ronde krijgt de lange versie', u); meld(u.stil && u.leeft, 'de wereld staat stil en de ronde wacht'); meld(u.pauze, 'de pauze houdt hem vast');
-    meld(u.na && u.na[0] === 'dood' && u.na[1] === 1 && u.na[2] === 5, 'daarna is hij dood, een keer geteld', u.na); meld(u.eerst && !u.tel.dubbel && u.tel.laatst >= 12 && u.tel.laatst <= 36 && u.tel.tussen >= 12 && u.tel.tussen <= 30, 'hoe vaak hij komt in 60 ronden', u.tel);
+    meld(u.na && u.na[0] === 'dood' && u.na[1] === 1 && u.na[2] === 5, 'daarna is hij dood, een keer geteld', u.na); meld(!u.tel.dubbel && u.tel.gem > 3.3 && u.tel.gem < 4.5 && u.tel.deelLang > 0.1 && u.tel.deelLang < 0.2, 'gemiddeld zo\'n 4 per potje van 20 minuten, 15% de lange', u.tel); meld(u.kort && u.kort[0] === 'snel' && u.kort[1], 'de korte laat de wereld ook stilstaan en maakt hem dood', u.kort);
   }];
   try { await Promise.all(rit.filter((_, i) => !deel || deel === i + 1).map(f => f())); } catch (e){ meld(false, e.message.slice(0, 300)); }
   meld(!fouten.size, 'geen fouten in de console', [...fouten].slice(0, 6)); await browser.close(); srv.close(); process.exit(mis ? 1 : 0);
