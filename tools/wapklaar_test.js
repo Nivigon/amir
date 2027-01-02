@@ -10,9 +10,9 @@ const arg = n => { const i = process.argv.indexOf(n); return i > 0 && process.ar
 let mis = 0; const meld = (ok, t, wat) => { if (!ok) mis++; console.log((ok ? 'OK   ' : 'FOUT ') + t + (ok || wat === undefined ? '' : '  ' + JSON.stringify(wat).slice(0, 600))); };
 let dicht = null;                                  // welke bestanden er niet komen: het antwoord blijft uit tot dicht weer leeg is
 const srv = http.createServer((q, r) => {
-  const u = decodeURIComponent(q.url.split('?')[0]);
+  const u = decodeURIComponent(q.url.split('?')[0]), kaal = u.replace(/\.\d+_\d+_\d+_\d+\.png$/, '.png');   // kaal: een bijgesneden sprite (snij/) telt als zijn volle plaatje
   const go = () => fs.readFile(path.join(ROOT, u), (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TYPES[path.extname(u)] || 'application/octet-stream' }); r.end(d); });
-  const kijk = () => dicht && dicht.test(u) ? setTimeout(kijk, 100) : go(); kijk();
+  const kijk = () => dicht && dicht.test(kaal) ? setTimeout(kijk, 100) : go(); kijk();
 });
 srv.listen(0, async () => {
   if (shots) fs.mkdirSync(shots, { recursive: true });
