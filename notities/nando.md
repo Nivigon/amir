@@ -82,7 +82,7 @@ waarschuwing hing op het eerste beeld. Amirs tweede stokslag doet zijn zwaai in 
 - **De dolk** (Tom, 28-12, na het spelen: te weinig tijd om te reageren): het pakken duurt langer (0,89 s van het begin tot hij loslaat, was 0,74) en hij
   vliegt een tiende trager (`NAN_TEMPO.worp`). Het grote zwaard is niet anders.
 - **De benen** (Tom, 28-12: de ren ziet er suf uit): twee passen in 1,16 s in plaats van 1,88 (`NAN_TEMPO.benen`), het beentempo van Amir op die snelheid. Hij rent
-  niet harder, dus zijn voet schuift iets. De lus heeft maar 9 beelden, dus trager hapert hij ook. De voetstappen staan overal harder (`NAN.tik`).
+  niet harder, dus zijn voet schuift iets. De lus had 9 beelden en hinkte (de ene pas zweefde een beeld, de andere twee); sinds 2-1-2027 zijn het er 20, uit dezelfde clip (`tools/nando_ren.py`: elke ronde in de clip valt net ergens anders). De voetstappen staan overal harder (`NAN.tik`).
 - **De geluiden** (`NAN_TEMPO.tik`, `sounds/nando/`, Toms keuzes van 28-12): woesj zonder metaal (kruishaal, steek), eigen wervel, mesworp 1 en 2 om en om, zwaardworp
   alleen als hij gooit, een kreun bij de salto en "Too slow" pas na de landing, een harde klap met stof als hij dood valt. Geen geluid vooraf en geen geluid bij het
   trekken van het zwaard. Raakt hij jou, dan klinkt `prik`. Alleen Test 1 en 2 hebben nog `NAN.tik` met de geleende geluiden.
@@ -135,7 +135,7 @@ voelde licht. Test 4 is letterlijk Test 3 met `nandoFix: true` (`nanFixAan`); na
 - **Bij een gast** (`ndoGastFix`, `ndoGastBeeld`): `updateNando` draait daar niet, dus het nagloeien, de knik, het ademen en het stof loopt hij zelf af. Zonder dat bleef bij de gast
   zijn vorige houding staan. De velden van `NAN_FIX` staan in `NDO_THUIS` en gaan niet over de lijn. Het anker schuift binnen een slag vloeiend mee (`_ank`), want hij glijdt uit terwijl hij al slaat.
   Test: `mptest.js --nando --deel geest`.
-- **Nog niet:** de ren (9 beelden, zo'n 8 per seconde) en de vechthouding hebben nieuwe Grok-clips nodig. Tom bouwt later misschien verder aan hem.
+- **Nog niet:** de vechthouding heeft een nieuwe Grok-clip nodig. Tom bouwt later misschien verder aan hem.
 - Test: `node tools/nando_gevecht_test.js --level=4 --deel=fix`.
 
 ### Zijn zwaard laadt op (`NDO.lading`, Tom, 28-12-2026, overal behalve Test 1 en 2)

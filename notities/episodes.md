@@ -220,8 +220,8 @@ gemiste hap kost `schade` levens via `murcAmirSchade` (hurtPlayer zonder terugsl
 happen van de dubbele gepareerd: `pinTrap` (hij schuift weg) en `pinStraf` (`strafT` s treffers x2); anders `pinEraf` (hij
 springt eraf) en een nieuwe aanzet. Bij de start kiest `murcKeuze` (het scherm van `duoKeuze`): levens of onaantastbaar
 (`duoKeuze.murcOnst`, in `onsterfelijk`) en 0 tot 2 gewone hyena's (`duoKeuze.murcHy`, `murcRoedelAanvul` vult aan); tijdens
-de pin vallen die niet aan en giechelen ze (`murcRoedelStap`). Afstellen: onder Instellingen in de pauze **Murghtaan pin:
-tune** (`MURC_PIN_SCHUIF`, gebouwd door `murcPinPaneelBouw`), bewaard in localStorage (`amir_murc_pin`), Default zet
+de pin vallen die niet aan en giechelen ze (`murcRoedelStap`). Afstellen: in de pauze onder Settings, Designer, Enemies, **Murghtaan**
+ (`MURC_PIN_SCHUIF`, gebouwd door `murcPinPaneelBouw`), bewaard in localStorage (`amir_murc_pin`), Default zet
 `MURC_PIN_STANDAARD` terug. De sets (`pin_*`, `hap_*` in `enemies/hyena_baas/charge/`) komen uit vijf Grok-clips met een eenmalig
 script: keyen, gruis en gaatjes weg, elke clip op zijn startbeeld geregistreerd en het startbeeld van de tell op slipframe 11
 (schaal 0,255), vanaf `pin_loer` gespiegeld naar de kijkrichting van de charge, in de draai de tweede oranje poot terug naar

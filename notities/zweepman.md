@@ -63,7 +63,7 @@ knal al naar de grond (de `liggen`-kracht begint op de knal). Nu:
 
 Het spoor en het stof lopen op speltijd (`zwmSpoorStap` in de update, `zwmFxAchter` bij het tekenen).
 
-## Testopties (pauze, Instellingen, Zweepman: test)
+## Testopties (pauze, Settings, Designer, Enemies, Whip man)
 
 `ZWM_TEST`, bewaard in `localStorage` onder `amir.zweep`; de knop staat er alleen in een level of sandbox met een
 zweepman (`zwmTestKnopToon`).

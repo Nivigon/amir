@@ -113,6 +113,10 @@ kamer. In het level, alles in X:
   alleen wat je door de open deur ziet (`kmBuiten(true)`) volgt `SCENES[level.lagen].nacht` nog. Op `false` volgt de hele kamer de tijd weer.
 - **rechts.deur** `'hout'` of `'doek'`: dezelfde deur als buiten. Hij is dicht, gaat vanzelf open als Amir er vlak bij is (`KW.deurBij`) en valt
   achter hem dicht (`kwNu.deur`). Je loopt er vanzelf doorheen, en E werkt ook (`kamerEBij`). In de opening een onscherpe gevel en licht (`kmDoorkijk`), geen herkenbaar plaatje. **rechts.v**: de verdieping buiten.
+- **rechts.zij** (de koepelhutten): de deur zit in een recht stuk leem aan de zijkant, zoals bij Duka in Ishmul (Tom, 2-1-2027), niet meer in de boog van de
+  achterwand; die gaat dicht met leem. `KAMER.hutZij` zegt waar hij staat (X 334) en hoe plat de zijmuur ligt, `kamerDeurX` geeft voor elke kamer de X van de
+  deur rechts, en `kamerG.plat` zet de platte zijmuur alleen tijdens `kmHutDeur` aan. Amir loopt er rechtdoor doorheen, hij stapt niet de diepte in. De plaat
+  `hut_zijdeur.webp` komt uit `tools/kamer_hutdeur_bak.py`. Hang links van X 345 niets dat in het leem valt (de schedel van Duka hangt op 340).
 - **trap** `{ X0, X1, d, naar }` omhoog, `{ neer: true, X0, X1, uit, d, naar }` omlaag, met een ding `trap: true` als wang ervoor. Zie hieronder.
 - `kisten: [{ kamer, X, goud }]` zet een kist in een kamer; `kamerKisten` rekent de plek uit.
 - Bij een ding: `toon` verdwijnt als de winkel opengaat (niet meer gebruikt: laat de plek van het uitstalrek leeg, met de mat eronder, Tom 30-12-2026), `balie` hoort bij de toonbank, `vlak` heeft geen schaduw, `kort` geen lange schaduw,
@@ -142,7 +146,9 @@ staat op de diepte van de wand (`KW.stand`). Verklein ze niet met de diepte: dat
 **De trap in Kofara** (`kwTrapStap`, `kwTrapZet`, `kwNu.trap`, `kwNu.rise`). Lopen gaat er voorlangs. Een sprong bij de onderste tree (boven: bij
 het muurtje) zet Amir erop, daarna loopt hij gewoon door naar de andere kamer; een E is niet nodig. Hij komt daar in beeld aan
 (`KW.trapAan`) en blijft op zijn tree staan zolang de pijl nog ingedrukt is (`kwNu.vers`), anders ging hij meteen weer terug.
-Sta je dichtbij, dan wijst een pijltje omlaag (boven) of omhoog (beneden): `kwTrapWijsTeken`, `KW.trapWijs`.
+Sta je dichtbij, dan wijst een klein pijltje de toets aan: beneden recht omhoog, boven recht omlaag (`kwTrapWijsTeken`, `KW.trapWijs`; zo groot als in The Raid).
+Boven werkt pijl omlaag overal waar je de pijl ziet: Amir loopt zelf om het muurtje de trap af (`kwTrapNeerToets`, `kwTrapAfKant`, `kwNu.af`); lopen of springen breekt het af.
+De pijl heeft de kleur die hij 's avonds in Ndarakwe op het scherm heeft en komt na het licht (`PIJL_NA`, `pijlNaLicht`, `pijlNaTeken`), anders maakt de winkel hem dof.
 
 **Een wereld met Ishmul** (Tom, 30-12-2026). De muren krijgen de warme leemkleur van de stad (`KW.muur`) en plekken blote baksteen uit
 `gevel.png` (`steen1` tot `steen5`). Een nieuw stuk kies je uit wat er al is, en je legt de kamer naast Ishmul voor hij af is.

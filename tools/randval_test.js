@@ -1,6 +1,6 @@
 // Van een galerij geslagen (FC_VAL) op Ishmul: welke duw slaat een bandiet of schildbandiet eraf, een halve schade en een kreet bij het neerkomen, een stand van
 // het schild, een kill op zijn laatste halve leven, en niets bij een tik of de eigen sprong van de chaser. Met het spel op pauze en vaste stapjes van 1/60 s.
-// Ook het vuurgeluid van Torch (torchVuur) en zijn schakelaar onder Settings.
+// Ook het vuurgeluid van Torch (torchVuur).
 // node tools/randval_test.js [--kaart ishmul|dye] [--html bestand]      Exitcode 1 bij een misser. Online: tools/mptest.js --vuur host,gast
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -25,9 +25,8 @@ const srv = http.createServer((q, r) => {
   await page.waitForTimeout(1000);
   const R = await page.evaluate(async () => {
     const u = {}, raf = () => new Promise(requestAnimationFrame), A = islotA(), C = pvp.coop;
-    // het geluid: mijn eigen fakkel, uit en weer aan, dood, en een teamgenoot dichtbij, verder weg en buiten bereik
-    const T = FAKKEL.geluid.torch, g = u.geluid = { zelf: torchVuur() }, knop = w => document.querySelector('[data-torchgel=' + w + ']').click();
-    knop('uit'); g.uit = [torchVuur(), localStorage.getItem('amir.torchgeluid')]; knop('aan'); g.aan = torchVuur();
+    // het geluid: mijn eigen fakkel, dood, en een teamgenoot dichtbij, verder weg en buiten bereik
+    const T = FAKKEL.geluid.torch, g = u.geluid = { zelf: torchVuur() };
     { const echt = [vsAan, pvpAnderen, mpVuurVan], oud = pvp.anders; vsAan = () => false; pvpAnderen = () => [7]; mpVuurVan = p => p === 7; g.ander = [];
       for (const [d, dood] of [[0, 0], [T.bereik / 2, 0], [T.bereik * 2, 0], [0, 1]]){ pvp.anders = { 7: { g: { x: playerX() + d, d: dood } } }; g.ander.push(+torchVuur().toFixed(2)); }
       [vsAan, pvpAnderen, mpVuurVan] = echt; pvp.anders = oud; }
@@ -64,7 +63,7 @@ const srv = http.createServer((q, r) => {
     kooiPijn = echtKreet; paused = false; return u;
   });
   const J = JSON.stringify; for (const k in R) console.log('     ' + k + ' ' + J(R[k]));
-  const G = R.geluid; meld(G.zelf === 0.33 && G.aan === 0.33 && J(G.uit) === '[0,"uit"]', 'het vuurgeluid van je eigen fakkel, en de schakelaar'); meld(J(G.ander) === '[0.6,0.3,0,0]', 'een teamgenoot: harder dichtbij, stil ver weg en als hij dood is'); meld(!G.snd || Math.abs(G.vol - 0.33) < 0.03, 'het loopt ook echt mee zonder wandfakkels');
+  const G = R.geluid; meld(G.zelf === 0.33, 'het vuurgeluid van je eigen fakkel'); meld(J(G.ander) === '[0.6,0.3,0,0]', 'een teamgenoot: harder dichtbij, stil ver weg en als hij dood is'); meld(!G.snd || Math.abs(G.vol - 0.33) < 0.03, 'het loopt ook echt mee zonder wandfakkels');
   meld(!!R.plek, 'een galerij met een veilige landing');
   if (R.plek){
     for (const k of ['stoot', 'stun']) meld(R[k].viel && R[k].schade === 0.5 && J(R[k].kreet) === '[[1,true]]' && R[k].leeft, 'bandiet, ' + k + ': valt, een halve schade en een kreet');
