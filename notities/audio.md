@@ -5,16 +5,16 @@
 - `music/`: achtergrondnummers, aangemeld in `MUZIEK`. Welk nummer een level krijgt: het veld `muziek` in `notities/levels.md`.
 - `sounds/`: korte geluiden en stemmen, per personage soms een eigen map (bijvoorbeeld `sounds/stadswacht/`, `sounds/kovu/`).
 - Beide zitten in de offline-download: na een nieuw bestand `python3 tools/gen-offline-manifest.py` draaien.
-- Volume (Volume, Music, Sounds), onder Settings in het hoofdmenu en in de pauze: `VOLUME`, `volToepas`, zie hieronder.
+- Volume (Volume, Music, Sounds), in Settings, map Sound: `VOLUME`, `volToepas`, zie hieronder.
 - De kreten van Amir en wanneer hij zwijgt: `notities/geluid.md`.
 - De muziek van de Water Court: `WC_MUZ` in `notities/multiplayer.md`.
 
 ## De schuiven Volume, Music en Sounds (Tom, 25-12-2026)
 
-Twee rijen schuiven op hetzelfde getal: `#vmode` in het hoofdmenu en `#pzvol` in het spel (pauze, Settings, bovenaan, met de
-muziekknop eronder). Ze lopen samen, gelden meteen, staan in `amir.volume` op het apparaat en gaan niet over de lijn. Back to
-default laat ze met rust. Laat je Sounds los, dan klinkt een speerstoot op de nieuwe sterkte (`volProef`), want in de pauze is het
-verder stil. `resumeGame` haalt de focus van een schuif, zodat de pijltjes weer van Amir zijn.
+Drie schuiven (`vtot`, `vmuz`, `vgel`) in Settings, map Sound: een venster voor het hoofdmenu en de pauze (`notities/instellingen.md`),
+met de knop om al het geluid uit te zetten eronder. Ze gelden meteen, staan in `amir.volume` op het apparaat en gaan niet over de lijn.
+Back to default zet ze op 100. Laat je Sounds los, dan klinkt een speerstoot op de nieuwe sterkte (`volProef`), want in de pauze is het
+verder stil. `instelDicht` haalt de focus van een schuif, zodat de pijltjes weer van Amir zijn.
 
 - Een audio-element: de setter van `volume` en `play()` rekenen Volume maal Music of Sounds erbij (`VOLUME.muziekRe` zegt wat muziek is).
 - De AudioContext: `ac.destination` is overschreven met `volMaster` (Volume maal Sounds), dus wie daar gewoon op aansluit

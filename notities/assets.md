@@ -198,7 +198,7 @@ controle niet, dus denk er daar zelf aan. `node tools/offline_test.js` loopt all
 
 `offline-assets.json` heeft naast de hele lijst (`assets`) een deel `delen.arena` en een lijst
 `soorten`: de basis van de Arena modus van de sandbox en per soort uit `SB_ARENA_SOORTEN` zijn
-frames, voor de knop **Alleen de Arena modus** onder Instellingen (`#offarena`). Het spel leest
+frames, voor de knop **Arena mode only** onder Settings, Game (alleen de designer) (`#offarena`). Het spel leest
 uit `localStorage` (`amir.arenaCfg`) welke soorten in de arena aan staan (`arenaSoorten`) en geeft
 de service worker `deel: 'arena'` plus die `soorten` mee; die telt en downloadt dan de basis plus
 die soorten (`voorDeel` in `sw.js`), en rekent de bytes uit met `groottes` (de grootte per bestand,
