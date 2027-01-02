@@ -88,7 +88,7 @@ srv.listen(0, '127.0.0.1', async () => {
   }
   if (doe('licht')) for (const [i, t] of [[0, 'dag'], [1, 'avond'], [2, 'nacht']]) for (const id of ['duka_huis', 'shani_huis', 'duka_hut', 'shani_hut', 'duka_kofara', 'shani_kofara']){
     await p.evaluate(i => vhLichtZet(i), i); await zet(id, /hut/.test(id) ? 285 : id === 'duka_kofara' ? 525 : /kofara/.test(id) ? 435 : 365, 1); await wacht(300); await foto('licht_' + t + '_' + id);
-    const k = await p.evaluate(() => { kamerG.b = binnenBij(world); return kmBuiten().zon; }); zeg(k === [1, 0.45, 0][i], id + ', ' + t + ': het licht van buiten past erbij', k);
+    const k = await p.evaluate(() => { kamerG.b = binnenBij(world); return [kmBuiten().zon, kmBuiten(true).zon]; }); zeg(k[0] === 1 && k[1] === [1, 0.45, 0][i], id + ', ' + t + ': binnen altijd dag (KM_ALTIJD_DAG), door de deur de tijd van buiten', k);
   }
   for (const f of await p.evaluate(() => typeof FOUT_GEZIEN === 'undefined' ? [] : [...FOUT_GEZIEN])) fouten.add(f);
   if (args.includes('--mwenge')) zeg(await p.evaluate(() => vuurAan()), 'dit was met Mwenge');
