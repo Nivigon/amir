@@ -2127,6 +2127,7 @@
   #laad.raid .laadart{background-image:url('design/menu/laadscherm_raid.jpg')}   /* The Raid, elk aantal spelers: Mkuki gehurkt op de dorpsmuur, de rovers komen over de vlakte */
   #laad.hunt .laadart{background-image:url('design/menu/laadscherm_hunt.jpg')}   /* The First Hunt: Amir springt over het ravijn, de gids rent vooruit naar de zon */
   #laad.spear .laadart{background-image:url('design/menu/laadscherm_spear.jpg')}   /* The Spear: Amir pakt zijn eerste speer, de gids op de rots */
+  #laad.fivelives .laadart{background-image:url('design/menu/laadscherm_fivelives.jpg')}   /* Five Lives, elk aantal spelers: Amir loopt met de speer over zijn schouders op de bandieten af. 2560 breed, zodat hij ook op een groot scherm scherp is */
   #laad .laadart::after{content:"";position:absolute;inset:0;background:
      linear-gradient(180deg, rgba(21,13,8,0) 38%, rgba(21,13,8,.5) 64%, rgba(16,9,5,.96) 100%)}
   #laad .laadart::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 220px 60px rgba(0,0,0,.55)}
@@ -6284,6 +6285,8 @@ function laadPoort(){
   // The Raid: een eigen beeld voor elk aantal spelers (Mkuki op de dorpsmuur); gaat boven de co-op beelden
   const raid = !!(level && typeof MP_RAID_LEVEL !== 'undefined' && level.name === MP_RAID_LEVEL.name);
   document.getElementById('laad').classList.toggle('raid', raid);
+  // Five Lives: een eigen beeld voor elk aantal spelers; gaat boven het stadsbeeld en de co-op beelden
+  document.getElementById('laad').classList.toggle('fivelives', !!(level && typeof MP_FIVE_LEVEL !== 'undefined' && level.name === MP_FIVE_LEVEL.name));
   // de eerste twee lessen: elk een eigen beeld (notities/tutorial.md)
   document.getElementById('laad').classList.toggle('hunt', !!(level && level.name === TUT_1.name));
   document.getElementById('laad').classList.toggle('spear', !!(level && level.name === TUT_2.name));
@@ -16422,19 +16425,36 @@ function raidPijlTeken(groundY, scale, cx){
   raidPijlVorm(x, punt, 0, L, A, raidPijl.a, puls);
 }
 // de crème pijl zelf (de springdoek en de open poort): de punt op (x, y), wijst omlaag, gedraaid met draai (radialen)
-function raidPijlVorm(x, y, draai, L, A, a, puls){
+function raidPijlVorm(x, y, draai, L, A, a, puls, kleur){   // kleur: na het licht getekend, dus vol en in zijn eigen kleur (pijlNaLicht)
   const kop = 0.5 * L, kb = 0.47 * L, sb = 0.2 * L;  // de kop (hoogte en breedte), de steel
   ctx.save();
-  ctx.globalAlpha *= a * (0.6 + 0.35 * puls);
+  ctx.globalAlpha *= a * (kleur ? 0.85 + 0.15 * puls : 0.6 + 0.35 * puls);
   ctx.translate(x, y); ctx.rotate(draai);            // de punt omlaag, de steel erboven
   ctx.beginPath();
   ctx.moveTo(0, 0); ctx.lineTo(kb, -kop); ctx.lineTo(sb, -kop); ctx.lineTo(sb, -L);
   ctx.lineTo(-sb, -L); ctx.lineTo(-sb, -kop); ctx.lineTo(-kb, -kop); ctx.closePath();
   ctx.lineJoin = 'round';
   ctx.shadowColor = 'rgba(255, 200, 110, ' + (0.45 + 0.35 * puls) + ')'; ctx.shadowBlur = 0.12 * A;   // de warme gloed
-  ctx.fillStyle = '#f6e2b4'; ctx.fill();
+  ctx.fillStyle = kleur || '#f6e2b4'; ctx.fill();
   ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(58, 36, 20, 0.8)'; ctx.lineWidth = Math.max(1.5, 0.018 * A); ctx.stroke();
   ctx.restore();
+}
+// De pijl bij de trap in de winkel en bij de goot van Kofara heeft de kleur die hij 's avonds in Ndarakwe op het scherm krijgt
+// (Tom, 2-1-2027). Hij komt na het licht, anders maakt de winkel hem dof. tekst: wat ernaast staat, zoals 2x bij de goot
+const PIJL_NA = { kleur: '#f7ba8b', rand: 'rgba(58, 36, 20, 0.85)', letter: 0.15, naast: 0.15 };   // letter en naast in Amir
+const pijlNaRij = [];
+function pijlNaLicht(x, y, draai, L, A, a, puls, tekst){ pijlNaRij.push({ T: ctx.getTransform(), x, y, draai, L, A, a, puls, tekst }); }
+function pijlNaTeken(){
+  for (const q of pijlNaRij){
+    ctx.save(); ctx.setTransform(q.T); raidPijlVorm(q.x, q.y, q.draai, q.L, q.A, q.a, q.puls, PIJL_NA.kleur);
+    if (q.tekst){
+      const x = q.x + PIJL_NA.naast * q.A, y = q.y - 0.55 * q.L;
+      ctx.globalAlpha *= q.a; ctx.font = '700 ' + Math.round(PIJL_NA.letter * q.A) + 'px Archivo, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+      ctx.lineWidth = 0.03 * q.A; ctx.strokeStyle = PIJL_NA.rand; ctx.strokeText(q.tekst, x, y); ctx.fillStyle = PIJL_NA.kleur; ctx.fillText(q.tekst, x, y);
+    }
+    ctx.restore();
+  }
+  pijlNaRij.length = 0;
 }
 // ---- de pijl bij de open poort (tijdens en na de markt, raidPoortLos) ----
 // tijdens de markt (rmNu) wijst een crème pijl onder de poort door naar binnen zolang je nog buiten het dorp bent (Tom,
@@ -47700,6 +47720,7 @@ addEventListener('keydown', e => {
   if (e.key === 'e' || e.key === 'E'){
     if (e.ctrlKey || e.metaKey){ e.preventDefault(); if (!e.repeat) speerDwingT = performance.now(); }   // Ctrl+E: toch oprapen
     if (!e.repeat) eDruk(); return; }   // vasthouden trekt aan een skelet, zie skeletTrek
+  if ((e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') && kwTrapNeerToets(e.repeat)){ e.preventDefault(); return; }   // boven in de winkel van Kofara: de trap af (KW)
   if ((e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') && vhNeerToets(e.repeat)){ e.preventDefault(); return; }   // bij de bovenste paal: de trap van de Verfhof in
   if ((e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') && !e.repeat && straatKnoopToets('neer')){ e.preventDefault(); return; }   // bij een pad: het pad af
   if ((e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') && !e.repeat && doorvalTik()){ keys[e.key] = true; e.preventDefault(); return; }   // twee keer omlaag: door het hout (DOORVAL)
@@ -58489,11 +58510,11 @@ function kamerDeurTik(dt){
 const KW = { voor: KAMER.SA, licht: 2.28, stand: 2.2, boog: 2.195, tempo: 1.35, tempoBoog: 9, dicht: 0.36, kistH: 0.1, eBij: 70, shaniH: 2, muur: '#fff1e2',
   deurBij: 85, deurKlaar: 32, deurTempo: 4.5, trapSprong: 0.22, trapVang: [-32, 40], trapTempo: 9, trapHoog: 3.55, trapDiep: 1.2,
   trapWeg: [2.95, 1.06], trapAan: [1.5, 0.25],
-  trapWijs: { bij: 1.5, over: 0.25, periode: 1.4, schuin: 0.6, hoog: 0.34, deins: 0.07, dx: 0.3, neer: 0.95, op: 1.5 } };   // hoe ver boven (beneden) hij uit beeld is en de andere kamer in gaat, en waar hij daar op de trap staat, in Amir
+  trapWijs: { bij: 1.5, over: 0.25, periode: 1.6, hoog: 0.19, deins: 0.04, op: [0.12, 0.62], neer: [0.62, 0.74] }, trapAf: 4 };   // hoe ver boven (beneden) hij uit beeld is en de andere kamer in gaat, en waar hij daar op de trap staat, in Amir
 // de X op de trap waar Amir i Amir hoog staat (KW.trapWeg, KW.trapAan)
 const kwTrapX = (T, i) => T.neer ? T.X1 + (T.X0 - T.X1) * i[1] / KW.trapDiep : T.X0 + (T.X1 - T.X0) * i[0] / KW.trapHoog;
 const kwTrapIn = T => T.neer ? T.uit : T.stap ? (T.stap.l + T.X0) / 2 : T.X0;   // hier spring je erop
-const kwNu = { s: KW.voor, boog: false, shani: null, deur: 0, trap: false, rise: 0 };
+const kwNu = { s: KW.voor, boog: false, shani: null, deur: 0, trap: false, rise: 0, af: 0, vast: false };   // af: sinds wanneer hij zelf de trap af loopt, vast: pijl omlaag is nog ingedrukt (kwTrapNeerToets)
 let kwOpen = false, kwBasis = null;                  // kwBasis: de tekenstand van voor kwAmirIn, voor de teamgenoten
 const kwPos = (K, X) => (K.winkel.r - X) / (K.winkel.r - K.winkel.l);
 function kwOpbouw(w){
@@ -58537,15 +58558,34 @@ function kwStap(dt, b){
   if (K.rechts && K.rechts.deur){ const bij = X > (K.soort === 'stad' ? kamerRW(K) : 345) - KW.deurBij && !kwNu.trap || kwAnderBijDeur(b); kwNu.deur = Math.max(0, Math.min(1, kwNu.deur + (bij ? 1 : -1) * dt * KW.deurTempo)); }
   kwShani(b);
 }
-// Het pijltje bij de trap, boven schuin omlaag en beneden schuin omhoog: de crème pijl van The Raid. Hij komt zodra je dichtbij bent en gaat weg op de trap (Tom, 31-12-2026)
+// Het pijltje bij de trap wijst de toets aan: beneden recht omhoog (springen), boven recht omlaag (kwTrapNeerToets). Zo groot als in
+// The Raid. Hij komt zodra je dichtbij bent en gaat weg op de trap (Tom, 31-12-2026 en 2-1-2027). op en neer: x naast de opstap en hoogte van de punt, in Amir
+function kwTrapBij(b, T){ return !kwNu.trap && !kwNu.af && !stadTrapFade && !dead && Math.abs(playerX() - kamerX(b, kwTrapIn(T))) < KW.trapWijs.bij * CHAR_H * nowScale(); }
 function kwTrapWijsTeken(groundY, scale, cx){
   const b = running && binnenBij(world), K = b && b.kamer, T = K && K.trap, W = KW.trapWijs, nu = performance.now() / 1000, dt = Math.min(0.1, nu - (kwWijs.t || nu)); kwWijs.t = nu;
   if (!T){ kwWijs.a = 0; return; }
-  const wx = kamerX(b, kwTrapIn(T)), A = CHAR_H * scale;
-  const bij = !kwNu.trap && !stadTrapFade && !dead && Math.abs(playerX() - wx) < W.bij * CHAR_H * nowScale();
+  const wx = kamerX(b, kwTrapIn(T)), A = CHAR_H * scale, bij = kwTrapBij(b, T);
   kwWijs.a = Math.max(0, Math.min(1, kwWijs.a + (bij ? dt : -dt) / W.over)); if (kwWijs.a < 0.01) return;
-  const puls = 0.5 - 0.5 * Math.cos(nu / W.periode * 2 * Math.PI), d = T.neer ? -W.schuin : W.schuin - Math.PI, stap = W.deins * puls * A;
-  raidPijlVorm(cx + (wx - world) + (W.dx * A) - Math.sin(d) * stap, groundY - (T.neer ? W.neer : W.op) * A + Math.cos(d) * stap, d, W.hoog * A, A, kwWijs.a, puls);
+  const puls = 0.5 - 0.5 * Math.cos(nu / W.periode * 2 * Math.PI), [dx, h] = T.neer ? W.neer : W.op;
+  pijlNaLicht(cx + (wx - world) + dx * A, groundY - (h + W.deins * puls) * A, T.neer ? 0 : Math.PI, W.hoog * A, A, kwWijs.a, puls);
+}
+// Boven, waar de pijl staat: een tik omlaag en hij loopt zelf om het muurtje heen de trap af, tot in de andere kamer. Zelf lopen of springen breekt het af
+function kwTrapNeerToets(herhaal){
+  if (herhaal) return kwNu.vast;                     // ingehouden: niet bukken onderweg
+  kwNu.vast = false; if (kwNu.af) return true;
+  const b = running && !paused && binnenBij(world), T = b && b.kamer && b.kamer.trap;
+  if (!T || !T.neer || !kwTrapBij(b, T) || !onGround || jump || hurt > 0 || atkFrame >= 0 || swFrame >= 0 || rol || thr || stofA || shoveA || amirVast()) return false;
+  kwNu.af = performance.now() / 1000; return kwNu.vast = true;
+}
+// de kant die hij zelf op loopt: eerst naar de opening (voorbij het muurtje terug), daarna de trap af
+function kwTrapAfKant(){
+  if (!kwNu.af) return 0;
+  const b = binnenBij(world), T = b && b.kamer && b.kamer.trap, k = keys, zelf = k.ArrowLeft || k.a || k.A || k.ArrowRight || k.d || k.D;
+  if (!T || !T.neer || zelf || stadTrapFade || !running || !onGround || jump || dead || hurt > 0 || performance.now() / 1000 - kwNu.af > KW.trapAf){ kwNu.af = 0; return 0; }
+  if (kwNu.trap) return 1;
+  const X = (world - b.X0) / b._u; if (X > T.X1 - 10) return -1;
+  if (X >= T.uit) kwNu.trap = true;
+  return 1;
 }
 const kwWijs = { a: 0, t: 0 };
 // de deur gaat ook open voor een teamgenoot en voor Kivuli
@@ -73958,7 +73998,7 @@ function vhStraalTeken(m){
 function vhGootPijl(m){                              // na de personages: de creme pijl van The Raid, omlaag de goot in
   if (vhGootA < 0.01 || !running) return;
   const G = VERFHOF.goot, P = G.pijl, puls = 0.5 - 0.5 * Math.cos(performance.now() / 1000 / P.periode * 2 * Math.PI);
-  raidPijlVorm(m.x(G.x), m.y(P.y - P.deins * puls), 0, P.hoog * m.A, m.A, vhGootA, puls);
+  pijlNaLicht(m.x(G.x), m.y(P.y - P.deins * puls), 0, P.hoog * m.A, m.A, vhGootA, puls, '2x');   // 2x: een keer omlaag doet hier niets
 }
 // de luifel in de hof: vier touwen aan de balken, zijn schaduw op de muur, en de doek die doorbuigt onder Amir en naveert (stadDoekDip)
 function vhLuifelTeken(m, scale){
@@ -76341,10 +76381,15 @@ const VHN = {
   voet: 5.935,                                                          // de looplijn van wie er staat
   volk: { kivuli: 9.25, jeradi: 5.12 },
   jalusi: { w: 464, h: 464, fig: 352, tall: 1.22, loop: 1.2,            // loop: zoveel vlotter dan zijn gewone pas
-            sets: { buit: [32, 415, 238], loop: [24, 414, 226], kijk: [55, 415, 238], roddel: [60, 415, 238], groet: [76, 415, 238] },   // beelden, voet, midden
+            sets: { buit: [32, 415, 238], loop: [24, 414, 226], kijk: [55, 415, 238], roddel: [60, 415, 238], groet: [76, 415, 238],
+                    steen: [36, 395, 124, 220, 400], keur: [73, 395, 124, 220, 400], schik: [38, 395, 124, 220, 400] },   // beelden, voet, midden (en breedte en hoogte, als het doek is bijgesneden)
+            // aan tafel (2-1-2027): hij bekijkt een steen, keurt een munt tegen het licht en schikt zijn spullen. De beelden op volgorde (van tot, heen of terug), 12 per seconde
+            rommel: { steen: [[0, 35], [35, 35], [35, 35], [35, 28], [18, 0]], keur: [[0, 72], [0, 0]], schik: [[0, 31], [30, 14], [15, 37], ...Array(8).fill([37, 37]), [37, 30], [13, 0]] },
+            tafel: { zak: ['steen', 'lach', 'keur', 'schik'], van: [0, 3, 1, 2], eerst: 1.2, rust: [3, 4.2, 2.6, 3.6], fps: 12, naam: { keur: 0.19, steen: 0.06 } },   // om de beurt; van: waar hij per keer aan tafel begint; rust: s ertussen; naam: zoveel hoger hangt zijn naam dan
+            uit: { x: 14.5, kijk: 2.84, weg: 11 },                         // de kelder uit: hij kijkt om zich heen, gaat met zijn schaal de trap op tot voorbij de beeldrand (x) en is zoveel s weg
             schoen: [0, 2, 3, 4, 9, 10, 23],                             // van deze loopbeelden is de achterste schoen hersteld (loop_kelder/)
             nis: [[11.12, 5.56], [10.42, 5.56], [10.2, 5.79], [9.95, 5.935]], bijJeradi: 5.93 },
-  rust: [22, 30, 40], eerst: 2.5,                                        // zoveel s tussen twee rondes (knikkerzak), en na binnenkomst
+  rust: [22, 30, 40], eerst: 9,                                        // zoveel s tussen twee rondes (knikkerzak), en na binnenkomst
   stem: { dir: 'sounds/kelder/', vol: 0.95, vol0: 0.3, ver: [3, 9] },   // dichtbij (Amir) vol, ver weg zacht
   rat: { b: 0.46, v: 2.45, rust: [2.5, 4, 6], snuf: 0.9, zak: [0, 1, 2, 3, 4, 4, 5, 5, 5], vol: 0.55, hoor: [true, true, false], oog: 1.8,
     // van, naar, hoogte, laag (achter de vaten, voor de vaten, of bij de mensen), stop: even snuffelen. poort 1: het valhek in, -1: eruit, met twee oogjes in het donker
@@ -76371,19 +76416,26 @@ function vhnLaadVolk(){                              // Jalusi, en wat Kivuli en
   vhkIms = vhkIms || {}; const rij = (n, f) => Array.from({ length: n }, (_, i) => zetBron(new Image(), f(i), () => {})), P3 = i => String(i).padStart(3, '0');
   for (const k in VHN.volk) if (!vhkIms[k]) vhkIms[k] = rij(VKELDER.volk[k].n, i => VKELDER.volk[k].dir + pad2(i) + '.png');
   if (vhnIms) return; vhnIms = {};
-  const J = VHN.jalusi; for (const s in J.sets) vhnIms[s] = rij(J.sets[s][0], i => JAS_ROOT + (s === 'loop' && J.schoen.includes(i) ? 'loop_kelder/loop_' : s + '/' + s + '_') + P3(i) + '.png');
+  const J = VHN.jalusi; for (const s in J.sets) vhnIms[s] = rij(J.sets[s][0], i => JAS_ROOT + (s === 'loop' && J.schoen.includes(i) ? 'loop_kelder/loop_' : s + '/' + s + '_') + P3(i) + (J.rommel[s] ? '.webp' : '.png'));
   vhnIms.munt = rij(53, i => KIV.dir + 'munt/munt_' + pad2(i) + '.png'); vhnIms.weiger = rij(73, i => KIV.dir + 'weiger/weiger_' + pad2(i) + '.png');
   for (const s of ['in', 'blik']) vhnIms[s] = rij(JER.sets[s].n, i => JER.dir + s + '/' + s + '_' + pad2(i) + '.png');
 }
-// de ronde: aan tafel, naar Kivuli, naar Jeradi, terug. Een keer uitgerekend, met de tijden waarop er gepraat wordt en wie dan wat zegt
+// de ronde: aan tafel, naar Kivuli, naar Jeradi, terug; of om de andere keer (weg) met zijn schaal de trap op, en even later weer terug. Een keer uitgerekend, met de tijden waarop er gepraat wordt en wie dan wat zegt
 let vhnRonde = {};
-function vhnPlan(){                                 // wie er niet is, slaat hij over (dan ligt dat gesprek nooit aan de beurt)
-  const mK = !vhb || !!vhb.k, mJ = !vhb || vhb.j === 'kelder', soort = (mK ? 'k' : '') + (mJ ? 'j' : ''); if (vhnRonde[soort]) return vhnRonde[soort];
+function vhnPlan(weg = vhnS.weg){                                 // wie er niet is, slaat hij over (dan ligt dat gesprek nooit aan de beurt)
+  const mK = !vhb || !!vhb.k, mJ = !vhb || vhb.j === 'kelder', soort = weg ? 'w' : (mK ? 'k' : '') + (mJ ? 'j' : ''); if (vhnRonde[soort]) return vhnRonde[soort];
   const J = VHN.jalusi, V = 147 / 288 * J.loop, N = J.nis, w = N[3], b = [J.bijJeradi, VHN.voet], F = []; let T = 0;
   const doe = (d, o) => { F.push({ a: T, b: T += d, ...o }); return F[F.length - 1]; };
-  const loop = (P, f, q = 1) => { const D = [0]; for (let i = 1; i < P.length; i++) D.push(D[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], (P[i][1] - P[i - 1][1]) * 2.2) / V / q); return doe(D[D.length - 1], { s: 'loop', P, D, f, q }); };
+  const loop = (P, f, q = 1, diep = 2.2) => { const D = [0]; for (let i = 1; i < P.length; i++) D.push(D[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], (P[i][1] - P[i - 1][1]) * diep) / V / q); return doe(D[D.length - 1], { s: 'loop', P, D, f, q }); };
   doe(3.2, { s: 'buit', p: N[0] }); loop(N);
-  const nooit = 1e9, c = mK ? doe(14.6, { s: 'mix', p: w, m: [['roddel', 5, 12], ['wacht', 2.9, 19], ['groet', 99, 13]] }).a : nooit, cb = mK ? T : nooit; if (mJ) loop([w, b]);
+  const nooit = 1e9;
+  if (weg){                                          // op de trap volgt hij de treden, voor de tafel en de muur langs (trap)
+    const U = J.uit, K = VKELDER, op = [w, ...K.trap.map(q => [q[0], Math.min(VHN.voet, q[1] + VHN.voet - K.vloer)])]; const e = op[op.length - 1]; op.push([U.x, e[1] - (U.x - e[0]) * 0.79]);
+    const kijk = () => doe(U.kijk, { s: 'mix', p: w, m: [['wacht', 99, 19]] });
+    kijk(); loop(op, true, 1, 1).trap = true; doe(U.weg, { s: 'weg', p: op[op.length - 1] }); loop(op.slice().reverse(), false, 1, 1).trap = true; kijk(); loop(N.slice().reverse(), true);
+    return (vhnRonde[soort] = { F, T, c: nooit, cb: nooit, d: nooit, g: nooit, regels: [] });
+  }
+  const c = mK ? doe(14.6, { s: 'mix', p: w, m: [['roddel', 5, 12], ['wacht', 2.9, 19], ['groet', 99, 13]] }).a : nooit, cb = mK ? T : nooit; if (mJ) loop([w, b]);
   const d = !mJ ? nooit : doe(18.5, { s: 'mix', p: b, m: [['roddel', 5, 12], ['wacht', 6.4, 8.5], ['kijk', 2.9, 24], ['groet', 99, 18]] }).a;
   const g = loop(mJ ? [b, ...N.slice().reverse()] : N.slice().reverse(), true, mJ ? 1.3 : 1).a;
   const R = (wie, a, e, stem, sa, tekst, o) => ({ wie, a, b: e, stem, sa, tekst, ...o });
@@ -76397,7 +76449,7 @@ function vhnPlan(){                                 // wie er niet is, slaat hij
     R('jalusi', d + 11.6, d + 16.2, 'jalusi_vrienden', d + 11.65, "No, no, no, no need! We're friends...", { tril: 1.1 }),     // glibberig en bang: het wolkje beeft
     R('jalusi', d + 16.35, d + 18.5, 'jalusi_toch', d + 16.45, "...aren't we?", { tril: 1.5, klein: 0.78 }) ] });
 }
-const vhnS = { t: -1, wacht: 0, tafelT: 0, in: false, jal: null, ims: {}, naar: {}, munt: -1, regel: null, rat: null, ratW: 3, ratIn: false, snd: {}, nu: null, hoek: -1 };   // hoek: vhfAan
+const vhnS = { t: -1, wacht: 0, tafelT: 0, tafelD: 0, beurt: 0, weg: false, adem: 0, in: false, jal: null, ims: {}, naar: {}, munt: -1, regel: null, rat: null, ratW: 3, ratIn: false, snd: {}, nu: null, hoek: -1 };   // hoek: vhfAan
 function vhnBegin(){ vhfUit(); vhnS.poort = null; vhnS.was = null; vhpKnopWil = false; if (vhpVolgt()) vhpLaad(); vhkWie = ['jeradi', 'kivuli']; vhkLuik = true; vhkZeg.t = 0; vhnS.in = false; vhnStil(); }
 function vhnStil(){ for (const k in vhnS.snd) try { vhnS.snd[k].pause(); } catch (e) {} vhnS.nu = null; }
 function vhnSpeel(n, a, vol){
@@ -76411,25 +76463,25 @@ function vhnStap(dt){
   const S = vhnS; if (S.hoek >= 0) S.hoek += dt; const nu = vhnNu(); if (nu && !S.was){ if (vhb) vhbBinnen(); else vhpBezoek(); } S.was = nu; if (S.poort){ vhpStap(dt); return; }
   if (vhb){ vhbKlok(dt); if (vhb.l !== 'kelder'){ S.jal = null; S.ims = {}; S.naar = {}; S.regel = null; S.munt = -1; if (nu) vhnRat(dt); return; } }
   if (!vhnNu()){ if (S.in){ S.in = false; S.regel = null; vhnStil(); } return; }
-  const P = vhnPlan(), J = VHN.jalusi, nieuw = !S.in;
-  if (nieuw){ S.in = true; S.t = -1; S.wacht = VHN.eerst; S.tafelT = 0; S.rat = null; S.ratIn = false; S.ratW = 1.5; for (const r of P.regels) if (!S.snd[r.stem]){ const s = S.snd[r.stem] = geluidAan(new Audio()); s.preload = 'auto'; s.src = VHN.stem.dir + r.stem + '.mp3'; } }
+  const J = VHN.jalusi, nieuw = !S.in;
+  if (nieuw){ S.in = true; S.t = -1; S.wacht = S.tafelD = VHN.eerst; S.tafelT = S.beurt = 0; S.weg = false; S.rat = null; S.ratIn = false; S.ratW = 1.5; for (const r of vhnPlan(false).regels) if (!S.snd[r.stem]){ const s = S.snd[r.stem] = geluidAan(new Audio()); s.preload = 'auto'; s.src = VHN.stem.dir + r.stem + '.mp3'; } }
   let oud = S.t;
   if (vhb){ S.t = vhbRonde(); if (nieuw) oud = S.t; }   // voor iedereen dezelfde ronde; kom je er middenin, dan hoor je vanaf daar
-  else if (S.t < 0){ S.wacht -= dt; if (S.wacht <= 0) S.t = 0; } else { S.t += dt; if (S.t >= P.T){ S.t = -1; S.wacht = kivZak('vhnRust', VHN.rust); } }
-  const t = S.t;
+  else if (S.t < 0){ S.wacht -= dt; S.tafelT += dt; if (S.wacht <= 0){ S.t = 0; S.weg = S.beurt % 2 === 1; } } else { S.t += dt; if (S.t >= vhnPlan().T){ S.t = -1; S.weg = false; S.beurt++; S.tafelT = 0; S.wacht = S.tafelD = kivZak('vhnRust', VHN.rust); } }
+  const t = S.t, P = vhnPlan(); S.adem += dt;
   if (t >= 0) for (const r of P.regels) if (oud < r.sa && t >= r.sa && !vhbStil(r)){ vhkZeg.t = 0; vhnSpeel(r.stem, r.wie === 'jalusi' ? (r.sa < P.d ? J.nis[3][0] : J.bijJeradi) : VHN.volk[r.wie], VHN.stem.vol); }
   // Jalusi: waar hij is en welk beeld
-  const q = t < 0 ? P.F[0] : P.F.find(f => t < f.b) || P.F[P.F.length - 1], u = Math.max(0, t) - q.a; let n = q.s, i = 0, p = q.p;
+  const q = t < 0 ? P.F[0] : P.F.find(f => t < f.b) || P.F[P.F.length - 1], u = Math.max(0, t) - q.a; let n = q.s, i = 0, p = q.p, hoog = 0;
   if (n === 'loop'){
     let s = 0; while (s < q.D.length - 2 && u >= q.D[s + 1]) s++;
-    const r = Math.min(1, (u - q.D[s]) / (q.D[s + 1] - q.D[s])), a = q.P[s], b = q.P[s + 1]; p = [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r]; i = Math.floor(u * 16 * J.loop * q.q) % 24; S.tafelT = 0;
-  } else if (n === 'buit'){ S.tafelT += dt; i = vhnBuit(S.tafelT); }
-  else {
+    const r = Math.min(1, (u - q.D[s]) / (q.D[s + 1] - q.D[s])), a = q.P[s], b = q.P[s + 1]; p = [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r]; i = Math.floor(u * 16 * J.loop * q.q) % 24;
+  } else if (n === 'buit'){ const W = t < 0 ? vhnTafel(S.beurt, S.tafelT, S.tafelD) : null; if (W){ n = W.set; i = W.i; hoog = W.hoog; } }
+  else if (n !== 'weg'){
     let w = u, j = 0; while (w >= q.m[j][1] && j < q.m.length - 1){ w -= q.m[j][1]; j++; }
     n = q.m[j][0]; i = Math.floor(w * q.m[j][2]); if (n === 'wacht'){ n = 'kijk'; i = Math.min(i, 54); i = i <= 27 ? i : 54 - i; }
     i = Math.min(J.sets[n][0] - 1, i);
   }
-  S.jal = { set: n, i, x: p[0], y: p[1], f: !!q.f };
+  S.jal = { set: n, i, x: p[0], y: p[1], f: !!q.f, tafel: q.s === 'buit', trap: !!q.trap, hoog };   // tafel: zijn schaal staat op tafel; set 'weg': hij is de kelder uit
   // Kivuli gooit de munt op zodra hij hem heeft en wuift Jalusi weg; Jeradi buigt zich naar hem toe
   S.ims = {}; S.naar = {}; S.munt = -1; S.regel = null; if (t < 0) { vhnRat(dt); return; }
   const m = t - P.c - 3.4, g = t - P.c - 12.07, z = t - P.d - 8.1, e = t - P.g - 1.2;
@@ -76440,15 +76492,22 @@ function vhnStap(dt){
   if (t > P.d - 1.2 && t < P.g + 4) S.naar.jeradi = true;
   S.regel = P.regels.find(r => t > r.a && t < r.b && !vhbStil(r)) || null; vhnRat(dt);
 }
-// aan tafel: rustig staan en ademen (vhnJalusi), en af en toe een keer lachen. Eerst speelde hij de lach eindeloos heen en weer als
-// tellen, en schoot zijn hoofd op en neer (Tom, 1-1-2027)
-const VHN_LACH = { eerst: 6, rust: [11, 15, 9, 13], top: 10, adem: 0.009, ademT: 3.4 };   // s tot zijn eerste lach, s tussen twee, tot welk beeld terug, en hoe diep en hoe lang een ademteug is
-function vhnBuit(u){                                 // rust is het laatste beeld van de lach; een lach gaat daarvandaan een keer terug tot top en weer vooruit, dus zonder sprong
-  const B = JAS.sets.buit.ms, R = VHN_LACH.rust, n = B.length - 1, t = VHN_LACH.top, L = vhnBuit.L || (vhnBuit.L = Array.from({ length: (n - t) * 2 - 1 }, (_, i) => Math.abs(n - 1 - t - i) + t));
-  const d = vhnBuit.duur || (vhnBuit.duur = L.reduce((a, j) => a + B[j], 0) / 1000); let k = 0, i = 0;
-  u -= VHN_LACH.eerst; while (u >= d + R[k % 4]){ u -= d + R[k % 4]; k++; }
-  if (u < 0 || u >= d) return n;
-  u *= 1000; while (i < L.length - 1 && u >= B[L[i]]){ u -= B[L[i]]; i++; } return L[i];
+// aan tafel: rustig staan en ademen (vhnJalusi), en om de beurt rommelen met zijn handel of een keer lachen. Alles begint en eindigt in
+// dezelfde houding (buit 0). Wat hij doet volgt alleen uit de klok, dus samen ziet iedereen hetzelfde, en het past altijd voor hij wegloopt
+const VHN_LACH = { top: 26, adem: 0.009, ademT: 3.4 };   // top: tot dit beeld buigt hij lachend voorover, daarna via beeld 4 terug; adem: hoe diep en hoe lang een ademteug is
+function vhnDoet(k){                                 // een handeling: de beelden en wanneer elk beeld voorbij is (s)
+  const C = vhnDoet.c || (vhnDoet.c = {}); if (C[k]) return C[k];
+  const J = VHN.jalusi, B = JAS.sets.buit.ms, L = []; for (const [a, b] of k === 'lach' ? [[0, VHN_LACH.top], [4, 0]] : J.rommel[k]) for (let i = a; ; i += Math.sign(b - a)){ L.push(i); if (i === b) break; }
+  let t = 0; return (C[k] = { set: k === 'lach' ? 'buit' : k, L, tot: L.map(i => t += k === 'lach' ? B[i] / 1000 : 1 / J.tafel.fps), duur: t });
+}
+function vhnTafel(beurt, u, d){                      // de zoveelste keer aan tafel, u s bezig van de d: wat hij doet, of null (rust)
+  const Q = VHN.jalusi.tafel; let j = Q.van[beurt % Q.van.length]; u -= Q.eerst; d -= Q.eerst;
+  for (; u >= 0; j++){
+    const k = Q.zak[j % Q.zak.length], A = vhnDoet(k); if (A.duur > d) return null;
+    if (u < A.duur){ const z = Math.max(0, Math.min(1, u / 0.7, (A.duur - u) / 0.7)); return { set: A.set, i: A.L[Math.max(0, A.tot.findIndex(t => u < t))], hoog: (Q.naam[k] || 0) * z * z * (3 - 2 * z) }; }
+    const r = A.duur + Q.rust[j % Q.rust.length]; u -= r; d -= r;
+  }
+  return null;
 }
 // ---- de rat ----
 function vhnPad(P){ const D = [0]; for (let i = 1; i < P.length; i++) D.push(D[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], (P[i][1] - P[i - 1][1]) * 2)); return D; }
@@ -76592,10 +76651,10 @@ function vhnTeken(groundY, scale, cx){               // in plaats van vhkTeken
   const m = vhnMaat(groundY, scale, cx), z = viewZoom(), t = stadNu(), J = V && !vhnS.poort && vhnIms && vhnS.jal || VHP.weg, T = VHN.tafel, tafel = vhIm(VHN.dir + 'tafel');
   ctx.save(); ctx.fillStyle = 'rgb(7,4,3)'; ctx.fillRect(W / 2 - W / 2 / z - 40, groundY - 2 * H / z, W / z + 80, 4 * H / z); ctx.imageSmoothingQuality = 'high';
   vhnDiep(m); vhnRatTeken(m, 'achter');
-  if (J.y <= VHN.tafelNa) vhnJalusi(m, groundY, scale, cx);
+  if (J.y <= VHN.tafelNa && !J.trap) vhnJalusi(m, groundY, scale, cx);
   if (imgReady(tafel)) ctx.drawImage(tafel, m.x(T[0]), m.y(T[1]), T[2] * m.A, T[3] * m.A);
-  const md = vhIm('design/stad/binnen/spul_dadels'), M = VHN.mand; if (J.set === 'buit' && imgReady(md)){ const h = M[2] * md.naturalHeight / md.naturalWidth; ctx.drawImage(md, m.x(M[0]), m.y(M[1] - h), M[2] * m.A, h * m.A); }   // zijn mand staat op tafel
-  if (J.y > VHN.tafelNa && J.y <= 5.78) vhnJalusi(m, groundY, scale, cx);
+  const md = vhIm('design/stad/binnen/spul_dadels'), M = VHN.mand; if (J.tafel && imgReady(md)){ const h = M[2] * md.naturalHeight / md.naturalWidth; ctx.drawImage(md, m.x(M[0]), m.y(M[1] - h), M[2] * m.A, h * m.A); }   // zijn mand staat op tafel
+  if (J.y > VHN.tafelNa && J.y <= 5.78 && !J.trap) vhnJalusi(m, groundY, scale, cx);
   vhnLaag('achter', m); vhfTeken(m); khekTeken(m, q => { vhnLaag('achter', q); vhfTeken(q); }); if (vhnS.poort) vhpAchter(m); vhnUur(m); vhkVerf(m, t, vhnVerf()); vhnLamp(m, t); vhnRatTeken(m, 'voor'); vhnLamp(m, t, true); vhnBundel(m, t); vhnBoven(m, t); vhnGloed(m);
   ctx.restore();
 }
@@ -76625,14 +76684,14 @@ function vhnFig(wie, im, D, a, y, flip, k, m, groundY, scale, cx, sch = 1){   //
   vhnWie = wie; persLicht(im, x, y0, w, h, flip, vhkX(a), 0, D.tall * m.A * k, groundY, scale, cx, 1); vhnWie = '';
 }
 function vhnJalusi(m, groundY, scale, cx){
-  const J = vhnS.jal, K = VHN.jalusi, S = K.sets[J.set]; if (!J.D || J.D.set !== J.set) J.D = { ...K, ground: S[1], ax: S[2], set: J.set };
-  J.D.adem = J.set === 'buit' ? 1 + VHN_LACH.adem * Math.sin(vhnS.tafelT / VHN_LACH.ademT * Math.PI * 2) : 1;
-  vhnFig('jalusi', vhnIms[J.set][J.i], J.D, J.x, J.y, J.f, 0.95 + 0.05 * Math.min(1, (J.y - 5.56) / (VHN.voet - 5.56)), m, groundY, scale, cx, J.y > 5.58 ? 1 : 0.4);
+  const J = vhnS.jal, K = VHN.jalusi, S = K.sets[J.set]; if (!S) return; if (!J.D || J.D.set !== J.set) J.D = { ...K, ground: S[1], ax: S[2], w: S[3] || K.w, h: S[4] || K.h, set: J.set };
+  J.D.adem = J.tafel ? 1 + VHN_LACH.adem * Math.sin(vhnS.adem / VHN_LACH.ademT * Math.PI * 2) : 1;
+  vhnFig('jalusi', vhnIms[J.set][J.i], J.D, J.x, J.y, J.f, J.trap ? 1 : 0.95 + 0.05 * Math.min(1, (J.y - 5.56) / (VHN.voet - 5.56)), m, groundY, scale, cx, J.trap || J.y > 5.58 ? 1 : 0.4);
 }
 function vhnNaam(D, nx, kop, scale){ const b = mpNaamBak(D.tekst, Math.max(12, Math.round(17 * scale / 0.7)), D.kleur); ctx.drawImage(b.c, nx - b.bw / 2 - 1 / DPR, kop - b.h * 1.35 - 1 / DPR, b.c.width / DPR, b.c.height / DPR); return b.h; }
 function vhnVolkTeken(groundY, scale, cx){           // in plaats van vhkVolkTeken: wie er staat, de namen, de rat vooraan, de munt en wat er gezegd wordt
   const S = vhnS, m = vhnMaat(groundY, scale, cx), E = binnenEBij(playerX()), J = S.jal; if (S.poort){ vhpVoor(m, E, groundY, scale, cx); return; } if (vhb && !J) vhnRatTeken(m, 'mens'); if (!J || !vhnIms) return;
-  if (J.y > 5.78) vhnJalusi(m, groundY, scale, cx);
+  if (J.y > 5.78 || J.trap) vhnJalusi(m, groundY, scale, cx);
   if (vhb) return;                                   // Kivuli en Jeradi komen er nog voor (jerTeken, kivTempelTeken), dan pas de namen en de wolkjes (vhnWoorden)
   for (const k of vhkWie){
     const D = k === 'kivuli' ? KIV : JER, Q = VKELDER.volk[k], a = VHN.volk[k], eigen = S.ims[k], im = eigen && imgReady(eigen) ? eigen : (vhkIms[k] || [])[Math.floor(stadNu() * Q.fps) % Q.n];
@@ -76647,7 +76706,7 @@ function vhnVolkTeken(groundY, scale, cx){           // in plaats van vhkVolkTek
 }
 function vhnWoorden(m, scale){
   const S = vhnS, J = S.jal;
-  if (J.set !== 'loop') vhnNaam({ tekst: 'Jalusi', kleur: JER.naam.kleur }, m.x(J.x), m.y(J.y) - m.A * VHN.jalusi.tall * (J.y < 5.7 ? 0.95 : 1), scale);
+  if (J.set !== 'loop' && J.set !== 'weg') vhnNaam({ tekst: 'Jalusi', kleur: JER.naam.kleur }, m.x(J.x), m.y(J.y - J.hoog) - m.A * VHN.jalusi.tall * (J.y < 5.7 ? 0.95 : 1), scale);
   vhnRatTeken(m, 'mens');
   if (S.munt >= 0) vhnMunt(m, S.munt);
   const r = S.regel; if (!r) return;
@@ -76818,7 +76877,7 @@ function vhpVoor(m, E, groundY, scale, cx){          // Kivuli, zijn naam en wat
 const VHB = {
   zak: { kj: [['kelder', 'kelder'], ['hof', 'hof']], k: [['', 'kelder'], ['', '']], j: [['hof', 'hof'], ['hof', ''], ['kelder', 'kelder'], ['kelder', '']],   // [Jeradi, Jalusi]
          geen: [['', 'straat'], ['', 'straat'], ['', 'winkel'], ['', ''], ['', ''], ['', '']], poortj: [['hof', 'hof'], ['hof', '']], poort: [['', 'straat'], ['', '']] },   // bij de poort zijn ze nooit in de kelder
-  eerst: 4.5,                                                          // zoveel s na de eerste in de kelder begint de eerste ronde
+  eerst: 9,                                                            // zoveel s na de eerste in de kelder begint de eerste ronde
   straat: [1.6, 17.3], hof: [4.7, 13.1], winkel: { duka: [40, 95], shani: [-60, 20] },   // waar Jalusi loopt: in Amir van de hof, of in X van de kamer
   trap: 0.85, vast: null                                               // trap: waar de man met de zak van de brug naar de trap gaat; vast: een plan voor een test
 };
@@ -76859,8 +76918,12 @@ function vhbBinnen(){                                // iemand komt de kelder in
 }
 function vhbKlok(dt){ if (vhb.s < 0) return; if (!pvp.solo){ const n = performance.now(); if (vhb.nu) dt = (n - vhb.nu) / 1000; vhb.nu = n; } const oud = vhb.s; vhb.s += dt; if (pvp.host && !pvp.solo && Math.floor(oud / 3) !== Math.floor(vhb.s / 3)) pvpZend({ t: 'vhb', s: vhb.s }); }   // samen: de echte klok, want een traag toestel kapt dt af
 function vhbRonde(){                                 // waar in de ronde (s), of -1: aan tafel
-  let s = vhb.s - VHB.eerst; if (vhb.s < 0 || s < 0) return -1; const T = vhnPlan().T, R = vhb.r;
-  for (let i = 0; i < 1e4; i++){ if (s < T) return s; s -= T; if (s < R[i % R.length]) return -1; s -= R[i % R.length]; } return -1;
+  const S = vhnS, R = vhb.r; let s = Math.max(0, vhb.s);
+  for (let i = 0; i < 1e4; i++){
+    const d = i ? R[(i - 1) % R.length] : VHB.eerst; if (s < d){ S.weg = false; S.beurt = i; S.tafelT = s; S.tafelD = d; return -1; } s -= d;
+    const weg = i % 2 === 1, T = vhnPlan(weg).T; if (s < T){ S.weg = weg; return s; } s -= T;
+  }
+  return -1;
 }
 function vhbNetUit(){ const C = pvp.coop; return C.winkelVh && vhb ? { ...C.winkelVh, s: +vhb.s.toFixed(1), ps: vhnS.poort ? +vhnS.poort.t.toFixed(1) : -1, f: vhnS.hoek >= 0 ? 1 : 0 } : null; }   // voor wie er midden in komt
 function vhbBeeld(k){                                // wat Kivuli of Jeradi in het gesprek met Jalusi doet, zolang je niet bij hem aan het kopen bent
@@ -78813,7 +78876,7 @@ const NAN = {
   // wat er op een beeld klinkt: [geluid, volume, wolkjes stof]
   tik: {
     loop: { 0: ['stap', 0.5, 0], 9: ['stap', 0.5, 0] },
-    ren1: { 3: ['stap', 0.85, 3], 8: ['stap', 0.85, 3] },
+    ren1: { 3: ['stap', 0.85, 3], 13: ['stap', 0.85, 3] },
     haal1: { 4: ['zwiep', 0.55], 8: ['stap', 0.35, 2], 19: ['stap', 0.3, 0], 20: ['zoef', 0.6], 25: ['stap', 0.45, 3] },
     haal2: { 3: ['stap', 0.3, 1], 7: ['zoef', 0.55], 15: ['zwiep', 0.6], 17: ['stap', 0.45, 4], 28: ['stap', 0.3, 1] },
     haal2x: { 3: ['stap', 0.3, 1], 7: ['zoef', 0.55], 15: ['zwiep', 0.6], 17: ['stap', 0.45, 4], 28: ['stap', 0.3, 1], 31: ['zoef', 0.6], 39: ['zwiep', 0.65], 41: ['stap', 0.5, 5], 52: ['stap', 0.3, 1] },
@@ -110072,6 +110135,7 @@ function loop(now){
   let dir = 0;
   if (left && !right) dir = -1;
   if (right && !left) dir = 1;
+  if (kwNu.af) dir = kwTrapAfKant() || dir;        // met pijl omlaag de trap af in de winkel van Kofara (KW)
   // tijdens het spannen: de andere kant op of bukken breekt de worp af (zie WORP_WACHT)
   if (thr && ((dir !== 0 && dir !== facing) || (!worpOmlaag() && !rigMik() && (keys['ArrowDown'] || keys['s'] || keys['S'])))) thrAfbreken();   // met omlaag mikken is pijl omlaag de hoek
   houdingZet(dir);                                 // Bared Teeth: in de dreighouding kijkt hij de vijand aan
@@ -113132,6 +113196,7 @@ function loop(now){
     kzaalLichtNa();                                 // de kelderzaal: de lichtbundel met stofjes, en het kruis naar de camera
     mtNa();                                         // Martine: de gifmist die zelf gloeit, de droom, haar ballon en de overgangen (MT)
     stadNachtNa();                                  // 's nachts: de gloed van de ramen en lampen in de stad, over de lichtlaag
+    pijlNaTeken();                                  // de pijl bij de winkeltrap en de goot: na het licht (PIJL_NA)
     schadeGetalTeken();                             // zoveel keer telde een treffer in de rug (RUGW): na het licht, dus 's nachts even goed te lezen
     straalDimNa();                                  // de trance van de zonnestraal: de wereld om Amir wordt donker (STRAAL)
     straalTauNa();                                  // en Tau, de leeuwengod, boven hem: opkomen in de trance, brullen bij het losbarsten
