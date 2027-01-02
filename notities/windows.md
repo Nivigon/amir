@@ -31,6 +31,12 @@ Wat dit is: Amir als programma voor spelers, op weg naar Steam (wens van Tom, 2-
 - Dus wat op `main` komt, krijgt iedereen met het programma ook aangeboden. Alleen een nieuwe Electron of een wijziging in `windows/` vraagt
   een nieuwe download van het hele programma. Op Steam doet Steam het bijwerken zelf.
 
+## De downloadlink
+
+https://amir.esthaan.workers.dev/windows (`windows.html`). Bij elke uitrol maakt `site_zip` de kleine zip en legt hem in delen van 24 MB onder
+`app/` (Cloudflare staat 25 MiB per bestand toe); de pagina plakt ze aan elkaar en kijkt de hash na. Valt binnen het plan, dus geen extra
+kosten. Lukt het bouwen van de zip niet, dan gaat de site toch online, met `LET OP` in het bouwlog en zonder download.
+
 ## Bouwen en testen
 
 ```

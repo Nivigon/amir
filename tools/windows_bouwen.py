@@ -25,6 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ELECTRON = '45.8.3'
 ELECTRON_SHA = 'ecd177071a451c969516cc945187ea1c9dcd5c95804c852081e8d36a994c7600'
 UIT = os.path.join(ROOT, '.windows')
+DEEL = 24 * 1024 * 1024
 KOP = '<meta charset="utf-8">'
 # Volle plaatjes die een <img> in de pagina vraagt: daar geldt de bijgesneden versie niet voor (notities/snijden.md)
 VOL_OOK = ()
@@ -95,6 +96,30 @@ def site_app(doel: str, tijd: str) -> None:
         json.dump(lijst, f, ensure_ascii=False, separators=(',', ':'))
 
 
+def site_zip(doel: str) -> None:
+    """Voor site_bouwen.py: de kleine zip in delen (Cloudflare: hooguit 25 MiB per bestand) en app/zip.json, voor windows.html. Lukt het niet,
+    dan gaat de site gewoon online zonder download; de naam van een deel is zijn hash, dus alleen wat anders is wordt opnieuw geupload."""
+    try:
+        if subprocess.run(['node', '-e', "require.resolve('resedit')"], cwd=ROOT, capture_output=True).returncode:
+            n = os.path.join(UIT, 'n')
+            os.makedirs(n, exist_ok=True)
+            subprocess.run(['npm', 'i', '--silent', '--no-audit', '--no-fund', '--prefix', n, 'resedit@3.1.1'], check=True, timeout=120)
+            os.environ['NODE_PATH'] = os.path.join(n, 'node_modules')
+        with open(bouw(heel=False, zippen=True), 'rb') as f:
+            data = f.read()
+        delen = []
+        for i in range(0, len(data), DEEL):
+            stuk = data[i:i + DEEL]
+            delen.append('%s.deel' % hash_van(stuk))
+            with open(os.path.join(doel, 'app', delen[-1]), 'wb') as f:
+                f.write(stuk)
+        with open(os.path.join(doel, 'app', 'zip.json'), 'w', encoding='utf-8') as f:
+            json.dump({'maat': len(data), 'sha256': hashlib.sha256(data).hexdigest(), 'delen': delen}, f)
+        print('windows: %d delen' % len(delen))
+    except (Exception, SystemExit) as e:        # de site gaat voor
+        print('LET OP: geen Windows-download bij deze uitrol: %r' % e)
+
+
 def pak(doel: str, heel: bool = True) -> None:
     """Alle bestanden achter elkaar in spel.bin: uitpakken van een paar grote bestanden gaat op Windows veel sneller dan van 36.000 kleine.
     Zonder heel alleen wat de site niet op dezelfde plek heeft, zoals index.html met het merk; de lijst is wel compleet."""
@@ -125,10 +150,7 @@ def electron_zip() -> str:
     return pad
 
 
-def main() -> int:
-    if '--pak' in sys.argv:
-        pak(sys.argv[sys.argv.index('--pak') + 1], '--klein' not in sys.argv)
-        return 0
+def bouw(heel: bool, zippen: bool) -> str:
     os.makedirs(UIT, exist_ok=True)
     app = os.path.join(UIT, 'Amir')
     if os.path.isdir(app):
@@ -148,17 +170,27 @@ def main() -> int:
     icoon = os.path.join(UIT, 'icoon-256.png')
     Image.open(os.path.join(ROOT, 'icons', 'icon-512.png')).convert('RGBA').resize((256, 256), Image.LANCZOS).save(icoon)
     subprocess.run(['node', os.path.join(ROOT, 'tools', 'windows_icoon.js'), os.path.join(app, 'Amir.exe'), icoon], check=True)
-    heel = '--heel' in sys.argv
     pak(os.path.join(app, 'resources', 'spel'), heel)
-    if '--geen-zip' in sys.argv:
-        return 0
+    if not zippen:
+        return app
     naam = os.path.join(UIT, 'Amir-Windows-heel.zip' if heel else 'Amir-Windows.zip')
     with zipfile.ZipFile(naam, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
-        for map_, _, namen in os.walk(app):
-            for n in sorted(namen):
-                p = os.path.join(map_, n)
-                z.write(p, os.path.relpath(p, UIT), zipfile.ZIP_STORED if heel and n == 'spel.bin' else None)
+        alle = [os.path.join(map_, n) for map_, _, namen in os.walk(app) for n in namen]
+        for p in sorted(alle, key=lambda p: (os.sep + 'spel' + os.sep in p, p)):      # het spel achteraan en een vaste datum: dan blijft de rest gelijk
+            info = zipfile.ZipInfo(os.path.relpath(p, UIT).replace(os.sep, '/'), (2027, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_STORED if heel and p.endswith('spel.bin') else zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            with open(p, 'rb') as van, z.open(info, 'w', force_zip64=True) as naar:
+                shutil.copyfileobj(van, naar, 1 << 20)
     print('%s, %.2f GB' % (naam, os.path.getsize(naam) / 1e9))
+    return naam
+
+
+def main() -> int:
+    if '--pak' in sys.argv:
+        pak(sys.argv[sys.argv.index('--pak') + 1], '--klein' not in sys.argv)
+    else:
+        bouw('--heel' in sys.argv, '--geen-zip' not in sys.argv)
     return 0
 
 
