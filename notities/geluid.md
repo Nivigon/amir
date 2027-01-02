@@ -6,7 +6,7 @@ Amirs stem is **Albert** uit de Voice Library van ElevenLabs (Nigeriaans, jonge 
 jaar of 16, niet als een volwassen man. Nieuwe regels maak je met Eleven Multilingual v2 (niet v4, dat klinkt net anders):
 speed 1.07, stability 90, similarity 86, speaker boost aan, style 52, zonder beschrijving of tags in de tekst. De leestekens sturen de emotie.
 
-`voices`, `playKing`: elke 19 s een willekeurige van zeven (nooit een van de laatste twee), in `music/`:
+`voices`, `playKing`, `KING`: om de 19 s, zodra er niemand anders praat (zie onderaan), een willekeurige van zeven (nooit een van de laatste twee), in `music/`:
 
 | bestand | tekst zoals ingesproken |
 | --- | --- |
@@ -40,7 +40,7 @@ twee opnames: "[sharp cry of pain, sudden stab] Aagh!" (`ahhit`, `amirpijn1`) en
 `AMIR_ZEG`, `amirZegSnd`, `amirZeg(k)`: twee zinnen (stem Albert, Eleven v4, 23-12-2026; originelen in `sounds/bron/amir_stem/`).
 
 - `komop`, `sounds/comeonthen.mp3`, "Come on, then!": bij de vierde kill van je eigen reeks (Multi Kill), een keer per reeks. Vanuit
-  `mkillKill` (solo) en `mpcReeksToon` (Co-op). Niet tijdens een baas of de zin van een ander (`amirZwijg`).
+  `mkillKill` (solo) en `mpcReeksToon` (Co-op). Niet tijdens een baas of rond de zin van een ander (`amirMagZeggen`).
 - `rafiki`, `sounds/igotyourafiki.mp3`, "I got you, rafiki!": als een teamgenoot je terughaalt, bij het symbool (`mpcSymboolOp`), Silver
   Pride (`zhStart`) en de Bennu-veren (`bnGebruik`, `bnVan`). Iedereen hoort hem, ook de dode. Niet bij een zelf-revive.
 - Ze zijn aangemeld met `praatStem`: de pijnscheuten, "ta soul, rest" en de strijdkreten (`playKing`) zwijgen zolang.
@@ -49,6 +49,21 @@ twee opnames: "[sharp cry of pain, sudden stab] Aagh!" (`ahhit`, `amirpijn1`) en
 
 `ROL.geluid`, `sounds/amirrol.mp3`: zwiep en plof van de gevechtsrol, gaat af bij `rolStart` (zie `notities/rol.md`)
 
-## Amir zwijgt als een baas of een ander praat
+## Amir laat een ander uitpraten, met rust ervoor en erna
 
-`amirZwijg`, `praatBezig`, `baasBezig`, `praatStem`: in een baasgevecht (Nyundo, de panter met `boss`, de baviaan zodra hij afgezet heeft) en zolang een vijand of baas een zin zegt, roept Amir niets tussendoor. Dat geldt voor de kreten van `playRaak`, het "ta soul, rest" na een gewone kill en "don't need this" (`playNee`). Het "ta soul, rest" na een verslagen baas blijft, maar wacht tot diens laatste woorden uit zijn (hooguit 8 s). Een nieuwe gesproken zin meld je aan door de pool in `praatStem(...)` te zetten; nu zijn dat de strijdkreten van de bandiet, de roep en "dinnertime" van de kooiman, lach, "come here boy" en "feel my hurt" van de zweepman, en de opening, fase 2, fase 3 en laatste woorden van Nyundo.
+`SPRAAK`, `anderPraat`, `anderStil`, `spraakKomt`, `amirMagZeggen`, `naAmir` (Tom, 2-1-2027). Amir praat niet door de dialoog van een ander heen,
+en zit er ook niet vlak tegenaan.
+
+- **Wie er praat** zien we aan de naam van het bestand: elk geluid meldt zich bij `geluidAan`, en `SPRAAK.ander` en `SPRAAK.amir` herkennen de
+  stemmen. Een nieuwe stem in een bestaande map doet vanzelf mee; ligt hij ergens anders, zet hem dan in `SPRAAK.ander`. Martine praat via de
+  AudioContext en telt mee met `mtPraatNu`. Wat geen stem is (kreten, dieren, klappen) laat `node tools/spraak_test.js bestanden` zien.
+- **Erna**: een zin van Amir pas 2,5 s nadat de laatste ander klaar is (`na`), een kreet van pijn na 1 s (`kreetNa`).
+- **Ervoor** (`spraakKomt`): hij begint niet aan een zin in een les met de gids, in een winkel of kelder, bij Shani, Jeradi, Martine, de arenameester,
+  een stadswacht of Jalusi, in een scène, en niet als er binnen drie schermbreedtes een Reinier, Reina, N'dondo, Brinta of zweepman leeft of een bandiet
+  of kooiman die zijn roep nog moet doen.
+- **Andersom**: de roep van een bandiet en een kooiman, de lach van de zweepman en de aankondiging van Reinier, Reina en N'dondo wachten tot Amir klaar is, en dan nog 0,8 s (`naAmir`, `amirUit`, `voor`). Begint een ander toch
+  terwijl Amir praat, dan zakt Amir in 0,18 s weg.
+- **De strijdkreten** (`playKing`, `KING`) keken eerst naar niemand en gingen elke 19 s af. Nu schuift zo'n kreet op tot het stil is.
+- In een baasgevecht (`baasBezig`: Nyundo, de panter met `boss`, de baviaan zodra hij afgezet heeft) zwijgt Amir helemaal, ook met zijn strijdkreten. Het
+  "ta soul, rest" na een verslagen baas wacht tot diens laatste woorden uit zijn plus de rust (hooguit 12 s).
+- Testen: `node tools/spraak_test.js` (of met een naam: `bandieten`, `reinier`, `reina`, `kelder`, `les`, `stil`, `regels`, `bestanden`).
