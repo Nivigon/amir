@@ -69374,8 +69374,8 @@ INV_DING.brief = { naam: 'Torn note', knop: null, img: () => '<img src="' + BUIT
 // een teamgenoot ("You already carry one").
 const TASDROP = { bij: 0.9, h: 0.42, meld: 4,   // bij: hoe dicht (Amir) voor E; h: de hoogte op de grond (Amir); meld: om de hoeveel seconden een gast zijn tas opnieuw meldt (tasHebStap)
   // per tas (de plek in TASSEN): de kansen, het goud uit de kar als je hem al hebt, en de kleur van het licht op de grond
-  4: { kar: [1, 10], baas: [1, 20], mens: [1, 333], goud: 40, kleur: [255, 210, 110], rol: true },     // rol: in Co-op rolt het team erom (LROL, Tom, 27-12-2026); een kwart zeldzamer sinds 31-12-2026 (was 2 op 15, 1 op 15, 1 op 250)
-  5: { kar: [1, 40], baas: [1, 80], mens: [1, 1333], goud: 100, kleur: [95, 165, 255], rol: true } };   // een kwart van het Hunter's Pack (Tom, 22-12-2026)
+  4: { kar: [1, 20], baas: [1, 40], mens: [1, 666], goud: 40, kleur: [255, 210, 110], rol: true },     // rol: in Co-op rolt het team erom (LROL, Tom, 27-12-2026); gehalveerd op 2-1-2027 (was 1 op 10, 1 op 20, 1 op 333)
+  5: { kar: [1, 80], baas: [1, 160], mens: [1, 2666], goud: 100, kleur: [95, 165, 255], rol: true } };   // een kwart van het Hunter's Pack (Tom, 22-12-2026)
 const TASVOND = [5, 4];                                // de tassen die je vindt, in de volgorde waarin de host trekt: de zeldzaamste eerst
 function tasVanDing(s){ return TASVOND.find(n => TASSEN[n].ding === s) || 0; }   // 'tas' of 'tas5': de plek in TASSEN, anders 0
 function tasZak(naam, n){ return n === 4 ? naam : naam + '_' + n; }              // de knikkerzak van een bron, een per tas
@@ -79161,7 +79161,7 @@ function ndoVrij(s){ return s.st !== 'dood' && s.st !== 'weg' && NAN.lussen.incl
 // open: lege handen na het grote zwaard, of op een hand na de salto. Elke treffer telt dubbel
 function ndoOpen(s){ return s.leeg || s.worpOpen > 0 || (s.anim === 'salto' && s.fr >= NDO.handstand[0] && s.fr <= NDO.handstand[1]); }
 // kan hij nu iets lezen: hij ziet je, kijkt je aan, staat of loopt, en heeft net niet al gereageerd
-function ndoLeest(s, px = playerX()){ return s.gezien && !s.vrij && !dead && ndoVrij(s) && !s.leeg && s.reactT <= 0 && !s._ontwijk && !s.slam && (px - s.x) * s.face > 0; }
+function ndoLeest(s, px = playerX()){ return s.gezien && !s.vrij && !dead && !mpRustAan(s) && ndoVrij(s) && !s.leeg && s.reactT <= 0 && !s._ontwijk && !s.slam && (px - s.x) * s.face > 0; }
 function ndoMs(anim, van, tot){ let n = 0; for (let i = van; i < tot; i++) n += nanF(anim)[i][1]; return n / 1000; }
 // ---- zijn plek: de reis van een slag schuift hem meteen op, tot aan een rots, muur of rand ----
 function ndoStapX(s, d){
@@ -91877,7 +91877,7 @@ function mpcKooiDeukVanGast(m){
 // wel langs hem rollen, dat is je raam.
 const KOOI_ROL = { extra: 140 };   // de snelle slag na een rol reikt zoveel verder (canvas-px maal zijn schaal): je rol stuit op de buitenkant van de kooi, net voorbij zijn gewone klap
 function kooiRolTegen(s, kbox, nbox, pbox, kTik){
-  if (dead || s.state === 'recovery' || !kooiZelfdeHoogte(s)) return;
+  if (dead || s.vers || s.state === 'recovery' || !kooiZelfdeHoogte(s)) return;   // vers: net verschenen, daar ga je zo doorheen (kooiVersStap)
   const raakt = b => b && pbox.r > b.l && pbox.l < b.r && pbox.b > b.t && pbox.t < b.b;
   if (!raakt(kbox) && !raakt(nbox)) return;
   const weg = playerX() >= s.x ? 1 : -1;               // van hem af
@@ -91936,6 +91936,15 @@ function kooiValBlind(s){
 function kooiRolSlag(s, weg){
   if (s.state === 'duw' && !mpRustAan(s)){ s.face = weg; kooiSet(s, 'smash'); s.snel = true; s.rolRaak = true; }
   else if (s.state === 'smash' && s.frame < KOOI.impact){ s.snel = true; s.rolRaak = true; }
+}
+// een verse kooiman (Tom, 2-1-2027): hij verschijnt met zijn kooi nog op de grond en raapt haar in zijn spawnrust (MPC.spawnRustElite) op, met de
+// beelden van zijn herstel (mpcNaMaak zet hem erin). Zolang loop, sprint en rol je zo door hem heen, zonder schade. De kooi dekt hem al wel
+// (kooiOpen), anders was hij haar bij elke eerste klap meteen kwijt. s.vers gaat met de stand mee, zodat een gast hetzelfde merkt. Zet hij direct
+// daarna zijn eerste slag in, dan geldt het door tot de klap: anders deed zijn lijf vanaf het eerste beeld pijn, zonder waarschuwing. De klap raakt gewoon
+function kooiVersStap(s){
+  if (!s.vers || mpRustAan(s) || s.state === 'recovery' || (s.state === 'smash' && s.frame < KOOI.impact)) return;
+  if (s.state !== 'smash' && !s.mpVersNa){ s.mpVersNa = true; return; }   // mpVersNa: een beeld speling, in dat beeld zet hij de slag in
+  s.vers = false;
 }
 // Co-op, bij de host: gast m.p rolde tegen deze kooiman aan
 function mpcKooiRolVanGast(m){
@@ -92287,7 +92296,7 @@ function kooiKanSlaan(s, gap, plats){
 }
 // ligt hij open? Alleen in het herstel, en in de laatste hold van de smash (daar hangt hij al
 // gebukt over de kooi; die hold loopt in het herstel over)
-function kooiOpen(s){ return s.state === 'recovery' || (s.state === 'smash' && s.frame >= 30); }
+function kooiOpen(s){ return (s.state === 'recovery' && !s.vers) || (s.state === 'smash' && s.frame >= 30); }
 // De klap van de kooi op de grond: het geluid sounds/kooiklap.mp3 (begint meteen, zonder stilte vooraf; andere zware dingen: sounds/zwareplof.mp3), met het
 // volume naar afstand (zachter naarmate hij verder van Amir staat, nooit onder `min`). Een paar
 // stemmen zodat twee kooimannen die vlak na elkaar neerkomen elkaar niet afsnijden. Via geluidAan
@@ -92404,6 +92413,7 @@ function updateKooiman(s, dt, plats, cliff){
   }
   if (s.zWacht && s.kvPlek != null && kvLid(s, dt, 'kooi')) return;   // een lid van de karavaan: mee in formatie (KV, The Heist)
   const dx = playerX() - s.x, gap = Math.abs(dx), naarJe = dx >= 0 ? 1 : -1;
+  kooiVersStap(s);
 
   // zijn stem, een keer, zodra hij in beeld komt (binnen een halve schermbreedte, de uitzoom mee).
   // Elke kooiman begint hiermee, ook met een vogel of als duel: een van de twee kreten. De dinnertime
@@ -92494,7 +92504,7 @@ function updateKooiman(s, dt, plats, cliff){
   }
 
   if (s.state === 'recovery'){                        // het strafvenster: traag herstel, hij ligt open
-    kooiAnim(s, dt);
+    if (!s.vers || s.t >= MPC.spawnRustElite.kooiman - KOOI.n.recovery / KOOI.fps) kooiAnim(s, dt);   // net verschenen: eerst even gebukt bij zijn kooi op de grond, dan raapt hij haar op, samen de spawnrust (kooiVersStap)
     if (s.klaar) kooiSet(s, s.duel ? 'duw' : 'drag'); // duel: terug naar het duwen; de gewone kooiman gaat weer slepen
     return;
   }
@@ -98861,7 +98871,11 @@ function updateReinier(s, dt, plats, cliff){
   const P = reiP(), px = playerX(), dx = px - s.x, gap = Math.abs(dx), naarJe = dx >= 0 ? 1 : -1;
   if (s.vrij) return;
   if (s.kvPlek != null && kvLid(s, dt, 'rei')) return;     // een lid van de karavaan: mee in formatie (KV, The Heist)
-  if (s.raz > 0 && s.st !== 'aanval' && s.st !== 'wankel' && gap < REI.aanvalAf * REI.speer.razAf * P && reiAmirHoog(s) < REI.kapHoog * P){
+  const vers = mpRustAan(s);                               // net verschenen in Co-op of Survival (MPC.spawnRustElite): hij valt nog niet aan
+  if (vers && gap < REI.aanvalAf * P && ['rust', 'loop', 'ren', 'rem', 'klaar'].includes(s.st)){   // dichtbij staat hij je in zijn vechthouding op te wachten
+    s.face = naarJe; s.nader = false; if (s.st !== 'klaar'){ s.st = 'klaar'; s.klaarF = D.uitR; } s.t = REI.klaar; return;
+  }
+  if (!vers && s.raz > 0 && s.st !== 'aanval' && s.st !== 'wankel' && gap < REI.aanvalAf * REI.speer.razAf * P && reiAmirHoog(s) < REI.kapHoog * P){
     s.face = naarJe; reiStart(s, 'woede'); return;           // razend (een speer in zijn rug): wie dichtbij komt krijgt meteen de draaizwaai
   }
   if (s.moe > 0 && (s.st === 'klaar' || s.st === 'rust') && !(naarJe === s.face && gap < REI.aanvalAf * P)){ s.t = 0; return; }   // uitgeraasd: hij staat even op adem te komen en draait niet om (het raam voor E)
@@ -98876,7 +98890,7 @@ function updateReinier(s, dt, plats, cliff){
   // achter zijn rug: hij draait om en kapt meteen
   let draaibaar = s.st === 'klaar' || s.st === 'rem';
   if (s.st === 'aanval'){ const c = s.seq[s.si]; draaibaar = (c[0] === 'uit' && c[1] <= 10) || (c[0] === 'draai' && c[1] <= 19); }
-  if (draaibaar && naarJe !== s.face && gap < REI.achterAf * P){
+  if (draaibaar && !vers && naarJe !== s.face && gap < REI.achterAf * P){
     s.achter += dt; if (s.achter > (s.kwijt > 0 ? REI.rug.achterTijdKwijt : REI.achterTijd)){ s.face = naarJe; s.achter = 0; reiStart(s, 'snel'); return; }
   } else s.achter = 0;
   if (s.st === 'rust'){
@@ -98899,7 +98913,7 @@ function updateReinier(s, dt, plats, cliff){
     return;
   }
   if (s.st === 'rem'){ if (s.t >= D.stop.length / REI.remFps) reiStart(s); return; }
-  if (s.gok != null && (s.st === 'wankel' || s.st === 'klaar')){            // de gok: zijn antwoord op de eerste klap
+  if (s.gok != null && !vers && (s.st === 'wankel' || s.st === 'klaar')){   // de gok: zijn antwoord op de eerste klap
     s.gok -= dt;
     if (s.gok > 0) return;
     s.gok = null;
@@ -111874,7 +111888,7 @@ function loop(now){
         // hem tijdens zijn aanval niet voorbij zoals bij de gewone bandiet (de klap-box vooruit laat vlak
         // langs zijn lijf een gat, want die begint pas op KOOI_SMASH.near). In het herstel ligt hij open,
         // dus dan niet: dat blijft je raam om langs te glippen of hem te raken.
-        if (s.state === 'smash' && !kooiOpen(s) && !s.hitUsed && invuln <= 0 && !dead && hitBy(nbox, pbox)){
+        if (s.state === 'smash' && !s.vers && !kooiOpen(s) && !s.hitUsed && invuln <= 0 && !dead && hitBy(nbox, pbox)){
           s.hitUsed = true; tlogHint('kooimannen', s); hurtPlayer(s.x < playerX(), s.duel ? KOOI_DUEL.schade : (s.snel ? 0.5 : 1));
           if (s.duel) knock = (playerX() >= s.x ? 1 : -1) * KOOI_DUEL.schok;   // ook hier de volle schok: anders liep je onkwetsbaar van deze klap zo door hem heen (29-12-2026)
         }
@@ -130783,6 +130797,7 @@ const MPC = {
   hz: 20,                   // standberichten van de vijanden per seconde (via het relais PVP_RELAY.hz)
   sleutel: 1,               // elke zoveel seconden alle velden opnieuw, niet alleen wat veranderd is
   deurOpen: 1.6,            // zo lang staat een deur open na de vijand, dan valt hij dicht
+  spawnRustElite: { kooiman: 1.2, reinier: 1.5, nando: 1.5, joyembe: 1, garde: 1 },   // en voor de kooiman en de elites (mpcRustVan, Tom 2-1-2027): wie het hardst slaat geeft je het langst
   spawnRust: 0.5,           // zo lang begint een verse vijand geen aanval: hij mag naast je opduiken, maar niet meteen uithalen (mpRustAan)
   lijkWeg: 5,               // een dode vijand is na zoveel seconden weg, met een wolkje stof (mpcLijkStap); de gast volgt de lijst van de host
   dubbel: 0.25,             // de gast meldt een treffer op dezelfde vijand hooguit zo vaak
@@ -133000,9 +133015,10 @@ function mpcSpawn(sp){
   if (plek && plek.na) plek.na();
 }
 // wat elke nieuwe vijand van Co-op meekrijgt: zijn soort, of hij moeilijk is, en de spawnrust
+function mpcRustVan(sp){ return MPC.spawnRustElite[sp.k === 'bandiet' && sp.hard ? 'garde' : sp.k] || MPC.spawnRust; }   // joyembe: ook zijn wachten; garde: de elite-bandiet (bandiet met hard)
 function mpcNaMaak(o, sp, deur){
-  const rustTot = performance.now() + MPC.spawnRust * 1000;
-  for (const e of (Array.isArray(o) ? o : [o])){ e.mpSoort = e.lw ? 'schildman' : sp.k; e.mpHard = sp.hard; e.mpRustTot = rustTot; if (deur && deur.balkon) e.mpBalkon = true; }
+  const rustTot = performance.now() + mpcRustVan(sp) * 1000;
+  for (const e of (Array.isArray(o) ? o : [o])){ e.mpSoort = e.lw ? 'schildman' : sp.k; e.mpHard = sp.hard; e.mpRustTot = rustTot; if (sp.k === 'kooiman'){ kooiSet(e, 'recovery'); e.vers = true; } if (deur && deur.balkon) e.mpBalkon = true; }
 }
 // het balkon hoog in het middenhuis: de nis van stadBalkonMaat, in wereld-x en hoogte
 function mpcBalkonMaat(sc){

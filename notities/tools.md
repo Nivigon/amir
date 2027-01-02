@@ -162,6 +162,12 @@ kost bijna niets, want het canvas knipt dat zelf weg. Wat wel kost is een lus di
 tekent en een doek dat elk beeld opnieuw wordt klaargezet. Meet dus beeldtijden, niet oppervlakte, en
 meet de versies om en om, want een enkele ronde is vooral ruis.
 
+## Net verschenen: tools/verschijnen_test.js
+
+`node tools/verschijnen_test.js [kooiman|elites]` (zo'n drie minuten): in Survival solo (Kofara) verschijnt een vijand vlak bij Amir, met een stilgezette
+klok. De kooiman en de elites beginnen binnen hun eigen wachttijd (`MPC.spawnRustElite`) geen aanval, en lopen, sprinten en rollen gaat zonder schade door een
+verse kooiman heen, terwijl hij zijn kooi opraapt.
+
 ## De speer op de kooi: tools/kooi_deuk_test.js
 
 `node tools/kooi_deuk_test.js` (een halve minuut): drie echte steken, lage zwaaien en worpen op een gedekte kooiman in de

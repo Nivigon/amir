@@ -1049,6 +1049,16 @@ async function kooiProef(R){
     if (args.includes('--debug')) console.log('  host:', await H.page.evaluate(() => JSON.stringify({ w: Math.round(world), links: Math.round(endWall()), rechts: Math.round(cliffAt().wall), k: kooimannen.map(k => [k.mpId, Math.round(k.x), k.state, k.kapot]) })), 'gast:', await G.page.evaluate(() => JSON.stringify({ w: Math.round(world), k: kooimannen.map(k => [k.mpId, Math.round(k.x), k.state, k.kapot]) })));
     return id;
   };
+  // 0. een verse kooiman (kooiVersStap): hij raapt zijn kooi op, en de gast rolt zo door hem heen. De wachttijd ruim, voor een trage machine
+  await leeg();
+  await H.page.evaluate(() => { window.__rustO = MPC.spawnRustElite.kooiman; MPC.spawnRustElite.kooiman = 8; pvp.coop.rij.length = 0; pvp.coop.spawnKlok = 1e9;
+    const sp = { k: 'kooiman' }; world = 300; mpcNaMaak(mpcMaak(sp, -1500, 1, 0), sp, null); });
+  await G.page.evaluate(() => { world = -1500 + 350; ph = 0; facing = -1; lives = 3; invuln = 0; godMode = false; hurt = 0; });
+  meld(await tot(G.page, () => kooimannen.some(k => k.vers && k.state === 'recovery' && !kooiOpen(k)), null, 5000), 'de gast ziet een verse kooiman die zijn kooi opraapt');
+  await G.page.evaluate(() => { window.__l0 = lives; cv.focus(); keys['ArrowLeft'] = true; rolStart(); });
+  const erdoor = await tot(G.page, () => world < kooimannen[0].x - 60, null, 4000), nogVers = await G.page.evaluate(() => { keys['ArrowLeft'] = false; return !!kooimannen[0].vers && lives === window.__l0; });
+  meld(erdoor && nogVers, 'de gast gaat rollend door hem heen, zonder schade');
+  await H.page.evaluate(() => { MPC.spawnRustElite.kooiman = window.__rustO; });
   // 1. de rol van de gast
   let id = await zet();
   meld(await tot(H.page, id => { const k = kooimannen.find(k => k.mpId === id); return k && k.state === 'duw'; }, id, 5000), 'de kooiman duwt zijn kooi');
