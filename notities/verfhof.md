@@ -36,6 +36,7 @@ het spel zelf niet), de functies beginnen met `vh`. De haven (Stad 27, `notities
   gebouwen (`VHA.vensters`). Staat de camera op `mid`, dan klopt het met de norm. Links van het laatste huis toont een venster alleen de laag `savanne` (rotsreuzen en acacia's), met onder de horizon een verloop van lucht naar zand (anders zie je van het balkon een vlakke lichte balk). `tussen` staat vast aan de straat. Geen paleis.
   Onder de moskee staat in de laag `midden` geen huis; daar sluit een wazige `pleinwand` het gat, anders zie je de nevel als een effen blauw vlak (29-12-2026).
   Achter de huizen van `voor` loopt de pleinmuur door tot op de straat, anders zie je in een steeg een leeg vlak.
+  Geef een huis dat je door een smalle steeg ziet geen geverfde plint: je ziet dan alleen een kleurvlak dat recht ophoudt op de rand van het huis (2-1-2027, huis op -16,575).
 - **De grond en de brug (26-12-2026).** De hofvloer en de tweede hof zijn het loopvlak van `design/stad/straat.png`, met dezelfde brokkelrand en
   daaronder de aardlagen (`hof/hof_onder`, laag 9,9, na de gewone ondergrond). De verfvlekken rond de putten zitten in de vloerplaten: schuif je een put,
   maak ze dan opnieuw. De rand van de brug (`brug/brug_band`, laag 11,1) ligt over de brokkelrand van de straat. Onder elke poot van de verftoren en
