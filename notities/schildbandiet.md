@@ -96,6 +96,10 @@ zonder E en zonder freeze. Twee smaken, op `e.laag`:
   draai dat opnieuw na een nieuwe export van die lagen. De executie zelf (Amir rukt de speer eruit) tekent nog altijd de
   standaardspeer. Bij de worp-kill speelt `exeStart` de bloedspetter (`bloedSpeel`, `sounds/bloedspuit.mp3`), ook als
   het de executie met E wordt.
+  Zolang de speer in zijn borst zit telt hij mee als een speer van jou (`speerEldersTel`); zonder dat werd de gewone speer van je rug
+  even een tweede Ardhi's Reach, Pathfinder of Shield Piercer (Tom, 1-1-2027). Gooide je intussen ook je tweede speer, dan valt deze als
+  losse speer neer (`exeSpeerNeer`), en na het eruit trekken met E blijft die tweede liggen of steken (`exeAmirLos`, `javHandVol`); eerst
+  overschreef de een de ander en was je een speer kwijt. Nakijken: `node tools/schild_speer_test.js`.
 - **Dood laag** (na een steek, de lage zwaai, of de sandbox-knop Dood): zonder de lagen `speer` en `wond`; Amir houdt zijn
   speer gewoon in handen.
 
