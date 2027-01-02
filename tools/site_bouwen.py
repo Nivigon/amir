@@ -28,7 +28,7 @@ DOEL = os.path.join(ROOT, '.site')
 MAX_BESTANDEN = 100_000            # grens van Cloudflare, betaald plan
 MAX_GROOTTE = 25 * 1024 * 1024     # grens van Cloudflare per bestand
 ADRES = 'amir.esthaan.workers.dev'  # waar de vorige uitrol staat: daar halen we de sneden op die nog kloppen
-EXTRA = ['index.html', 'verhuis.html', 'sw.js', 'offline-assets.json', 'snij/bron.json']
+EXTRA = ['index.html', 'verhuis.html', 'windows.html', 'sw.js', 'offline-assets.json', 'snij/bron.json']
 # Vraagt het spel wel, maar staat niet in offline-assets.json (gevonden met de rooktest, 2-1-2027);
 # de teksten zijn de licenties van de lettertypes en de missieplaten.
 EXTRA_PATROON = [
@@ -129,6 +129,9 @@ def zet_versie() -> None:
         f.write(html.replace(kop, kop + '\n<meta name="versie" content="%s">' % tijd, 1))
     with open(os.path.join(DOEL, 'versie.json'), 'w', encoding='utf-8') as f:
         json.dump({'tijd': tijd, 'updates': updates(), 'snij': snij_maker()}, f, ensure_ascii=False)
+    import windows_bouwen       # waar de knop Update in het Windows-programma naar kijkt (notities/windows.md)
+    windows_bouwen.site_app(DOEL, tijd)
+    windows_bouwen.site_zip(DOEL)
 
 
 def main() -> int:
