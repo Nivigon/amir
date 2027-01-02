@@ -109,7 +109,8 @@ kamer. In het level, alles in X:
 - **stijl** `'kofara'`: oker leem, eigen platen (`kofara_*.webp`) en de `_o`-versie van een ding als die er is (`kmKof`, `kmPlaat`, `kmSoort`).
 - **plat** (0,34): hoe plat de zijmuur ligt (`kmXvol`, `kmZij`), zodat je naast het kozijn alleen een randje deur ziet. **vloer**: er hoort een onderkant bij (zie "De grond onder de vloer"). **lift**: zoveel hoger dan de gewone stadskamer, in kamerpixels (zie "Hoe hoog").
   **verdieping**: er is geen grond onder deze kamer.
-- **licht** `'straat'` of `'hof'`: het licht van buiten (`KM_BUITEN`). Dag, avond of nacht volgt uit `SCENES[level.lagen].nacht` (`kmBuiten`).
+- **licht** `'straat'` of `'hof'`: het licht van buiten (`KM_BUITEN`). Sinds 2-1-2027 is dat altijd dat van overdag (`KM_ALTIJD_DAG`, Tom, voorlopig);
+  alleen wat je door de open deur ziet (`kmBuiten(true)`) volgt `SCENES[level.lagen].nacht` nog. Op `false` volgt de hele kamer de tijd weer.
 - **rechts.deur** `'hout'` of `'doek'`: dezelfde deur als buiten. Hij is dicht, gaat vanzelf open als Amir er vlak bij is (`KW.deurBij`) en valt
   achter hem dicht (`kwNu.deur`). Je loopt er vanzelf doorheen, en E werkt ook (`kamerEBij`). In de opening een onscherpe gevel en licht (`kmDoorkijk`), geen herkenbaar plaatje. **rechts.v**: de verdieping buiten.
 - **trap** `{ X0, X1, d, naar }` omhoog, `{ neer: true, X0, X1, uit, d, naar }` omlaag, met een ding `trap: true` als wang ervoor. Zie hieronder.
@@ -126,6 +127,12 @@ steeds weer oefenen; de tijden zelf zijn gelijk aan elke andere winkel.
 **De geheime kamer.** De toonbank staat vlak voor de looplaag en houdt Amir tegen (`kwLinks`). Springt hij er vlak naast omhoog terwijl Duka met
 zijn rug naar hem toe staat, dan komt hij erachter neer en wordt de toonbank doorzichtig. Bij het doek brengt E hem naar de achterkamer met de
 kist. Ziet Duka hem, dan gooit hij hem eruit.
+
+**Kopen.** De uitstalplek, de bordjes en de prijzen zijn even groot als in de oude winkel (`kamerAchter` geeft `wkkTeken` de gewone maat van Amir); alleen de voet
+staat op de diepte van de wand (`KW.stand`). Verklein ze niet met de diepte: dat scheelde 17% en Tom zag het meteen (2-1-2027). Nakijken: `tools/winkel_koop_test.js`.
+
+**Een winkel los van de map** (Five Lives: geen Water Court, Dye Court of markt). De deur gaat daar nergens heen en vraagt of je Ready bent (`kwKlaarDeur`, `KW.deurKlaar`,
+`wkDeurIn`): loop je de opening in, dan blijft Amir staan en staat "Ready to leave? E" er vanzelf.
 
 **Het opstapje** onderaan (Tom, 1-1-2027; eerst twee platte treden): `trap.stap` `{ l, h }` is waar het begint en hoe hoog hij erop staat (Amir). Je springt erop
 (`kwTrapIn`) en loopt dan door. De voorkant van het opstapje en de zijkant van de trap zijn een stuk leem dat vloeiend omhoog loopt (`trap_hoog`, `trap: true`, gaat voor hem langs);
