@@ -406,6 +406,8 @@ Alle stoklevels staan in een eigen reeks, `STOK_LEVELS` (Test 74, 76, 77, 91 en 
 kies je bij Play **Lives** of **Invulnerable** (`duoKeuze.onst`, in `onsterfelijk()`); dat kwam
 in de plaats van de vaste `onsterfelijk: true` van Test 74 en 76.
 
+De eerste in de rij is de les met de stokken, The Patient Lion (`STOK_LES`): `notities/stokkenles.md`.
+
 ## De stoktribe is weg (26-12-2026)
 
 Bhubesi met de stokken was een eigen kaart op het keuzescherm van de episodes, met zeven talents, een blok met vier seconden

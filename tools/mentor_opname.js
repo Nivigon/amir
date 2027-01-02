@@ -20,8 +20,9 @@ const args = process.argv.slice(2);
 // --level 2: tutorial 2 (The Spear, TUT_2), met een eigen spoor (mentor_spoor_2.json). Daarna tools/gids_bouw.py --spoor 2
 const LV = args.includes('--level') ? +args[args.indexOf('--level') + 1] : 1;
 // --level 3: The Blind Strike (TUT_4), met mentor_spoor_3.json. Daarna tools/gids_bouw.py --spoor 3
+// --level 4: de les met de stokken (STOK_LES), met mentor_spoor_4.json. Hij heeft geen gids_bouw: het spel tekent de beelden van Amir met de stokken, omgekleurd
 const UIT = path.join(ROOT, LV === 1 ? 'design/tutorial/mentor_spoor.json' : 'design/tutorial/mentor_spoor_' + LV + '.json');
-const NAAM = LV === 3 ? 'Blind Strike' : LV === 2 ? 'The Spear' : 'First Hunt';
+const NAAM = LV === 4 ? 'Patient Lion' : LV === 3 ? 'Blind Strike' : LV === 2 ? 'The Spear' : 'First Hunt';
 
 // de opdrachten. x is de wereld-x (Amir loopt naar links, dus negatief); `tot` loopt tot die x
 const START_1 = [ { tot: -450 }, { draai: 1 }, { idle: 0.6, stil: true }, { lus: 1 }, { idle: 2.6 } ];
@@ -66,7 +67,20 @@ const SEGS_3 = [
   [ { tot: -1450 }, { draai: 1 }, { lus: 1 }, { idle: 2.6 } ],
   [ { tot: -3500 }, { draai: 1 }, { lus: 1 }, { idle: 3 } ]
 ];
-const START = LV === 3 ? START_1 : LV === 2 ? START_2 : START_1, SEGS = LV === 3 ? SEGS_3 : LV === 2 ? SEGS_2 : SEGS_1;
+// The Patient Lion, met de stokken. terug: naar rechts lopen tot die x; slag: n keer F achter elkaar; blok: C zo lang vast (s); vang: alsof het
+// blok een klap ving, zodat F daarna de counter is; laag: de lage slag; klap: springen en de grondklap. Na `klaar` legt hij de stokken op zijn schouders
+const RUST_4 = [ { klaar: 1 }, { idle: 1.75 }, { lus: 1 }, { idle: 3.6 } ];
+const SEGS_4 = [
+  [ { tot: -1450 }, { draai: 1 }, ...RUST_4 ],                                                                   // 0: meelopen naar de oefenpop
+  [ { tot: -1740 }, { slag: 2, idle: 1.3 }, { terug: -1450 }, ...RUST_4 ],                                       // 1: twee slagen op de pop
+  [ { tot: -1600 }, { blok: 1.1, idle: 1.5 }, { terug: -1450 }, ...RUST_4 ],                                      // 2: het blok
+  [ { tot: -1600 }, { blok: 0.7, vang: 0.5, idle: 1.7 }, { terug: -1450 }, ...RUST_4 ],                           // 3: blok en counter
+  [ { tot: -1750 }, { laag: 1, idle: 1.5 }, { terug: -1450 }, ...RUST_4 ],                                        // 4: de lage slag
+  [ { tot: -1750 }, { klap: 1, idle: 2.0 }, { terug: -1450 }, ...RUST_4 ],                                        // 5: de grondklap
+  [ { tot: -3300 }, { draai: 1 }, ...RUST_4 ]                                                                    // 6: naar de plek van het gevecht
+];
+const START_4 = [ { tot: -450 }, { draai: 1 }, { idle: 1.9, stil: true }, { lus: 1 }, { idle: 3.6 } ];
+const START = LV === 4 ? START_4 : LV === 3 ? START_1 : LV === 2 ? START_2 : START_1, SEGS = LV === 4 ? SEGS_4 : LV === 3 ? SEGS_3 : LV === 2 ? SEGS_2 : SEGS_1;
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png',
                 '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.css': 'text/css' };
@@ -91,7 +105,7 @@ function opname([START, SEGS]){
   const toets = (k, neer) => dispatchEvent(new KeyboardEvent(neer ? 'keydown' : 'keyup', { key: k }));
   const lijst = [START, ...SEGS];
   let si = 0, ci = 0, cur = { f: [], lus: 0 }, st = null, laatste = null, tel = 0;
-  const losAlles = () => { for (const k of ['ArrowLeft', 'ArrowRight', 'Shift', 'ArrowDown', 'ArrowUp']) if (keys[k]) toets(k, false); };
+  const losAlles = () => { for (const k of ['ArrowLeft', 'ArrowRight', 'Shift', 'ArrowDown', 'ArrowUp', 'c']) if (keys[k]) toets(k, false); };
   mentorOpname = (img, x, y, w, h, fl, pcx, voet, scale) => {
     const s = pvpBron(img);
     if (!s) return;
@@ -118,12 +132,39 @@ function opname([START, SEGS]){
     if (!st){                                              // een nieuwe opdracht begint
       st = { t: 0 };
       if (c.lus){ cur.lus = cur.f.length; ci++; st = null; return; }
+      if (c.klaar){ cur.klaar = cur.f.length; ci++; st = null; return; }
       if (c.draai){ losAlles(); toets('ArrowRight', true); st.draai = 2; }
       if (c.rol){ st.rol = true; }
       if (c.spring){ st.spring = c.spring; }
     }
     st.t += 1 / 60;
     if (c.draai){ if (--st.draai <= 0){ toets('ArrowRight', false); ci++; st = null; } return; }
+    if (c.slag || c.blok || c.laag || c.klap){             // de stokken: een beweging, en daarna stil tot c.idle om is
+      const t = Math.round(st.t * 60), tik = () => { toets('f', true); toets('f', false); };
+      if (t === 1) losAlles();
+      if (c.slag && (t === 4 || t === 22 && c.slag > 1 || t === 28 && c.slag > 1)) tik();
+      if (c.blok){
+        if (t === 4) toets('c', true);
+        if (c.vang && t === Math.round(c.vang * 60)){ stokBlok.gevangen = true; stokBlok.venster = 0.5; tik(); }
+        if (t === Math.round(c.blok * 60)) toets('c', false);
+      }
+      if (c.laag){ if (t === 4) toets('ArrowDown', true); if (t === 14) tik(); if (t === 50) toets('ArrowDown', false); }
+      if (c.klap){
+        if (t === 4) toets('ArrowUp', true);
+        if (t === 22) toets('ArrowUp', false);
+        if (!st.klap && t > 10 && ph > st.hoog && ph > 0.62 * CHAR_H * bruScale()){ st.top = true; }
+        if (!st.klap && st.top && ph <= st.hoog + 2){ st.klap = t; toets('ArrowDown', true); tik(); }
+        if (st.klap && t === st.klap + 20) toets('ArrowDown', false);
+        st.hoog = ph;
+      }
+      if (st.t >= c.idle){ ci++; st = null; }
+      return;
+    }
+    if (c.terug != null){
+      if (!keys['ArrowRight']) toets('ArrowRight', true);
+      if (world >= c.terug){ toets('ArrowRight', false); ci++; st = null; }
+      return;
+    }
     if (c.idle){ losAlles(); if (st.t >= c.idle){ ci++; st = null; } return; }
     // lopen naar links, met of zonder sprint en gebukt; springen of rollen aan het begin van de opdracht
     if (!keys['ArrowLeft']) toets('ArrowLeft', true);
@@ -158,13 +199,15 @@ function opname([START, SEGS]){
   await page.waitForFunction(() => typeof setLevel === 'function' && typeof TUT_LEVELS !== 'undefined');
   await page.waitForTimeout(1500);
   await page.evaluate(naam => {
-    const i = TUT_LEVELS.findIndex(l => l.name.includes(naam));
-    const def = TUT_LEVELS[i];
+    const lijst = naam === 'Patient Lion' ? STOK_LEVELS : TUT_LEVELS;
+    const i = lijst.findIndex(l => l.name.includes(naam));
+    const def = lijst[i];
+    if (def.stokken) STOK.idle.wacht = 0.15;                // hij legt de stokken meteen op zijn schouders
     def._mentor = def.mentor; delete def.mentor;            // opnemen zonder mentor in beeld
     delete def.spawns;                                     // zonder vijanden (The Blind Strike: de proefbandiet)
     delete def.zegels; delete def.speervallen;              // zonder val: hij mag niet geraakt worden (een raakbeeld kent gids_bouw.py niet)
     def.geenSpeer = true;                                  // en zonder speer: de beelden van Amir die gids_bouw.py kent (zoals in The First Hunt)
-    setLevel(i, TUT_LEVELS); beginPlay('medium');
+    setLevel(i, lijst); beginPlay('medium');
   }, NAAM);
   await page.waitForTimeout(800);
   await page.evaluate(opname, [START, SEGS]);
@@ -181,7 +224,7 @@ function opname([START, SEGS]){
     fs.mkdirSync(path.dirname(UIT), { recursive: true });
     const regel = f => '[' + f.join(',') + ']';
     const tekst = '{\n"fps": 30,\n"beelden": ' + JSON.stringify(B.beelden) + ',\n"start": {"f": [\n' + B.start.f.map(regel).join(',\n') + ']},\n"segs": [\n' +
-      B.segs.map(s => '{"lus": ' + s.lus + ', "f": [\n' + s.f.map(regel).join(',\n') + ']}').join(',\n') + '\n]}\n';
+      B.segs.map(s => '{' + (s.klaar != null ? '"klaar": ' + s.klaar + ', ' : '') + '"lus": ' + s.lus + ', "f": [\n' + s.f.map(regel).join(',\n') + ']}').join(',\n') + '\n]}\n';
     fs.writeFileSync(UIT, tekst);
     console.log('geschreven: ' + path.relative(ROOT, UIT) + ' (' + Math.round(tekst.length / 1024) + ' kB)');
   }

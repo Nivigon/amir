@@ -485,6 +485,10 @@ node tools/rooktest.js "Stad"          alleen de levels waarvan de naam dit beva
 node tools/rooktest.js --duur 12       zoveel seconden per level (standaard 8)
 ```
 
+## De les met de stokken uitspelen: tools/stokles_test.js
+
+Speelt The Patient Lion (`STOK_LES`) uit, ook in delen; de opties staan in `notities/stokkenles.md`.
+
 ## The Blind Strike uitspelen: tools/blindstrike_test.js
 
 Speelt de tutorial The Blind Strike (TUT_4) uit met een simpele speler in Chromium, op vaste 60 fps: de blind sweep en
