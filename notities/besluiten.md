@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 2-1-2027 | De twee gevonden tassen vallen half zo vaak. Hunter's Pack: kar 1 op 20, elitekist 1 op 40, mens 1 op 666. Caravan Pack: 1 op 80, 1 op 160, 1 op 2666. Geen grens van een tas per potje. De Mystery Bag (1 op 6 het Hunter's Pack) en The Ember Road blijven gelijk | Je vond t/m ronde 16 in 57% van de potjes minstens een tas, nu rond 32% (nagespeeld, solo Ishmul, alle elites gedood). Twee in een potje mag van Tom: dan heb je geluk | notities/tassen.md |
 | 2-1-2027 | De Gilded Spitter komt in Survival en Co-op alleen als iemand de quest aanneemt, zonder extra waarschuwing voor de groep | Tom: net als Joyembe kies je zelf voor de extra uitdaging en de kans op een extra beloning | notities/mfezi-quest.md |
 | 2-1-2027 | De Gilded Spitter komt standaard bij 2 van de 7 winkelbezoeken, nooit twee keer achter elkaar (vervangt: eens in de 8) | Met 1 op 8 zag bijna niemand haar twee keer in een potje | notities/mfezi-quest.md |
 | 1-1-2027 | De klier van de Gilded Spitter valt ook voor de speer (gewoon gif), stokken krijgen nog niets; komt ze vaker in een potje, dan spreekt Shani van een kolonie | Vraag van Tom; een flesje, 100% kans en de precieze zinnen zijn keuzes van Claude | notities/mfezi-quest.md |
