@@ -234,7 +234,7 @@ Iets kunnen doen met het skelet staat als idee op het tabblad Ideeën van de She
 De enige plek waar je van de brug de hof in springt: x 6,1, links van de verftoren. Vanuit de hof loop je de trap op, dus er is er maar een.
 - **Alleen daar.** `doorvalStart` geeft bij `verfbrug` niets als Amir verder dan `goot.vang` van het midden staat. De luifel en de trappen zijn gelijk gebleven.
   Hetzelfde geldt op het marktplein van The Ember Road, want dat is dezelfde hof.
-- **De pijl** is die van The Raid (`raidPijlVorm`), omlaag. Hij komt op binnen `pijl.bij` Amir, alleen op straat, en blijft altijd terugkomen (keuze van Claude).
+- **De pijl** is die van The Raid (`raidPijlVorm`), omlaag, met `2x` ernaast omdat een keer omlaag niets doet, in de kleur van Ndarakwe en na het licht getekend (`PIJL_NA`). Hij komt op binnen `pijl.bij` Amir, alleen op straat, en blijft altijd terugkomen (keuze van Claude).
 - **Platen**, los van elkaar zodat Tom ze ook ergens anders kan zetten: `brug/goot`, `aankleding/spuwer` (droog) en `aankleding/spoelvaas`. Hun zachte schaduw zit erin. De maten in
   `stukken` zijn die van de plaat met schaduw. Opnieuw maken: `python3 design/stad/verfhof/bron/scripts/goot/goot.py` (dit script draait gewoon in de repo).
 - **Water** is code, heel weinig want Kofara is droog: een dun straaltje uit de tuit van de vaas, natte vegen in de geul en om de paar tellen een druppel.
