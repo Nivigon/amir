@@ -5,6 +5,10 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 2-1-2027 | Elk figuur en elke vijand op een dak staat achter de kartels (`stadKanteelLijsten`), ook elites, Jasusi, de vechtende stadswacht en de caracal | Tom: "ieder figuur, iedere vijand, ieder alles moet achter die laag staan" | notities/stad.md |
+| 2-1-2027 | Duikt Jasusi in Survival of Co-op in beeld op, dan gooit hij zijn doek af; er staat dan alleen een doek, geen burger. Buiten beeld verandert niets. De 0,45 s stilstand is een keuze van Claude | Tom: "dat is hartstikke leuk, en dat verklaart ook wat meer, alsof hij zich verdekt had ergens" | notities/spion.md |
+| 2-1-2027 | Jalusi staat in de kelder van Kofara rustig aan tafel en lacht af en toe een keer, en loopt in de hof weer gewoon | Tom zag hem op en neer schieten en glitchend draaien (testlog 1-1-2027) | notities/verfhof.md |
+| 2-1-2027 | Er is een karakterlogboek, met Jalusi als eerste; een karakter komt erin na Toms akkoord | Tom: duidelijk opslaan wat voor karakters het zijn en wat ze doen | notities/karakters.md |
 | 2-1-2027 | In de winkel zijn de wapens, bordjes en prijzen weer zo groot als in de oude winkel, ook al hangt het rek tegen de achterwand | Tom: "die wil ik gewoon zo groot hebben als het oorspronkelijk was" | notities/kamers.md |
 | 2-1-2027 | Binnen is het in elke winkel altijd de kleur van overdag, voorlopig (vervangt: het licht volgt de tijd buiten). Alleen door de open deur zie je hoe laat het is (keuze van Claude) | Tom: een donkere winkel "beïnvloedt het spel te veel", er zitten weinig ramen in | notities/kamers.md |
 | 2-1-2027 | De deur van de winkel in Five Lives vraagt of je Ready bent, zoals in de oude winkels: E is Ready, nog eens E is Not ready | Tom: je moet nog kunnen kiezen. De deur ging daar nergens heen | notities/multiplayer.md |

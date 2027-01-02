@@ -1,6 +1,7 @@
 # Personages (overzicht)
 
 Amir en de mensen om hem heen die geen vijand zijn. Vijanden staan in `notities/vijanden.md`.
+Wat voor iemand elk figuur is (karakter, houding, stem) staat in `notities/karakters.md`.
 
 ## Amir
 
