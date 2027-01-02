@@ -104,7 +104,7 @@ async function na(w, n){
     const t0 = Date.now(), w = await open({ site, begin: true }), p = w.p; zeg(/begin\.html$/.test(p.url()), 'de eerste start haalt het spel op');
     if (!echt){ await p.waitForSelector('#weer', { state: 'visible', timeout: 120000 }); await foto(p, '12_begin_weg'); zeg(true, 'valt het internet weg, dan een knop om verder te gaan', await p.evaluate(() => document.getElementById('balk').style.width)); stuk = false; await p.click('#weer'); }
     await wacht(2500); await foto(p, '13_begin'); console.log('      ' + await p.evaluate(() => document.getElementById('tel') && document.getElementById('tel').textContent).catch(() => ''));
-    const klok = setInterval(() => p.evaluate(() => document.getElementById('tel').textContent).then(t => console.log('      ' + Math.round((Date.now() - t0) / 1000) + ' s: ' + t), () => {}), 30000);
+    const klok = setInterval(() => p.evaluate(() => document.getElementById('tel').textContent).then(async t => console.log('      ' + Math.round((Date.now() - t0) / 1000) + ' s: ' + t, JSON.stringify(await w.a.evaluate(() => global.opslag.laatst || null))), () => {}), 30000);
     const ok = await p.waitForURL(/index\.html$/, { timeout: 900000 }).then(() => true, () => false); zeg(ok, 'daarna opent het spel', Math.round((Date.now() - t0) / 1000) + ' s'); clearInterval(klok);
     await p.waitForFunction(() => typeof setLevel === 'function' && document.readyState === 'complete', null, { timeout: 120000 });
     zeg(true, 'bestanden die niet kwamen', await w.a.evaluate(() => global.opslag.mist(global.opslag.lijst).map(v => v[2]).slice(0, 10)));

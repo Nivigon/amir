@@ -8,7 +8,7 @@ const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=
   jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml', mp3: 'audio/mpeg', wav: 'audio/wav', webm: 'video/webm',
   woff2: 'font/woff2', txt: 'text/plain; charset=utf-8', webmanifest: 'application/manifest+json' };
 const PAD = /^[A-Za-z0-9_][^\\:*?"<>|]*$/, HASH = /^[0-9a-f]{20}$/;   // uit een lijst van het net nemen we alleen gewone paden en echte hashes aan
-const TEGELIJK = 32, BEWAAR = 2000;                    // zoveel bestanden tegelijk ophalen, en om de zoveel ms bij.json bijwerken
+const TEGELIJK = 32, BEWAAR = 2000, GEDULD = 30000;                    // zoveel bestanden tegelijk ophalen, en om de zoveel ms bij.json bijwerken
 const GENOEG = 0.98;                                   // de eerste keer: met zoveel van de bestanden kan het spel aan, de rest komt via het vangnet
 const hashVan = buf => crypto.createHash('sha256').update(buf).digest('hex').slice(0, 20);
 
@@ -89,7 +89,7 @@ class Opslag {
         const [h, maat, pad] = v; let buf = null;
         for (let keer = 0; keer < 3 && !buf && !fout; keer++) try {
           if (keer) await new Promise(r => setTimeout(r, 700 * keer));
-          const r = await this.haal(this.site + pad.split('/').map(encodeURIComponent).join('/') + '?h=' + h, { cache: 'no-store' });
+          const r = await this.haal(this.site + pad.split('/').map(encodeURIComponent).join('/') + '?h=' + h, { cache: 'no-store', signal: AbortSignal.timeout(GEDULD + maat / 20) });   // een verbinding die stilvalt telt als mislukt
           const b = r.ok ? Buffer.from(await r.arrayBuffer()) : null;
           if (b && hashVan(b) === h) buf = b; else if (r.ok || r.status === 404) keer++;   // een ander bestand dan verwacht: hooguit nog een keer
         } catch (e) {}
@@ -107,6 +107,7 @@ class Opslag {
     };
     await Promise.all(Array.from({ length: TEGELIJK }, werk));
     this.bewaar();
+    this.laatst = { mislukt: mislukt.length, eerste: mislukt.slice(0, 8), fout: fout && fout.message };
     if (fout) throw fout;
     return mislukt;
   }
