@@ -5,6 +5,9 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 2-1-2027 | Five Lives: de camera volgt de regels van Ishmul, ook in de hoogte (vervangt: beneden staat het beeld stil). Het plafond en de randen van de plaat zijn de grens | Tom: "We moeten gewoon met diezelfde regels omgaan zoals met Ishmael, alleen dat plafond is anders". | notities/fivelives.md |
+| 2-1-2027 | Five Lives: elke vijand loopt eerst het beeld in, valt dan pas aan en blijft daarna binnen de grens van Amir | N'dondo gooide en sloeg van net buiten beeld; Tom: "datzelfde geldt natuurlijk voor Reinier of voor anderen" | notities/fivelives.md |
+| 2-1-2027 | De platen van Five Lives worden niet meer verkleind gebakken (216 px per Amir) | Tom: even scherp als Ishmul, zonder lag | notities/fivelives.md |
 | 2-1-2027 | De dieren in de kooien krijgen hun donkere silhouet een keer per plaatje in plaats van elk beeld opnieuw | Tom had lag in Kofara; op zijn eigen laptop gemeten was dit de grootste oorzaak. Het beeld blijft gelijk | notities/kooien.md |
 | 2-1-2027 | Het spel verhuist naar Cloudflare (betaald plan); daarna gaat de repo op privé | Tom wil zijn werk niet openbaar, en de site is te groot voor GitHub Pages | `notities/cloudflare.md` |
 | 2-1-2027 | Sprites laden zonder hun lege rand (gaat live met de verhuizing naar Cloudflare, Toms keuze 03:27; `snij/` wordt daar in de bouwstap gemaakt en staat niet in de repo): even scherp, minder geheugen, voor elk wapen | Tom: de lag moet structureel weg, ook met de speer, en met behoud van kwaliteit; alleen de speerbeelden overslaan vond hij geen structurele oplossing | notities/snijden.md |
