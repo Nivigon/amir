@@ -1,6 +1,7 @@
 # Het spel bij Cloudflare
 
-Wat dit is: hoe het spel van GitHub Pages naar Cloudflare gaat (besluit van Tom, 2-1-2027). Stand: proef, GitHub Pages is nog de echte site.
+Wat dit is: hoe het spel van GitHub Pages naar Cloudflare gaat (besluit van Tom, 2-1-2027). Het spel staat op https://amir.esthaan.workers.dev.
+Wat op `main` komt, gaat vanzelf live in 3 tot 4 minuten (te volgen als check "Workers Builds: amir" op de commit). GitHub Pages is uit.
 
 - **Waarom**: de repo moet privé kunnen, en GitHub Pages mag hooguit 1 GB zijn; de site was 3,9 GB.
 - **Hoe**: Workers Static Assets op het betaalde plan ($5 per maand): hooguit 100.000 bestanden en 25 MiB per bestand.
@@ -19,7 +20,7 @@ Wat dit is: hoe het spel van GitHub Pages naar Cloudflare gaat (besluit van Tom,
 - **Voortgang meenemen**: die staat in `localStorage` en hoort bij het adres. `tools/oude-link/index.html` komt op het oude adres, pakt alle
   sleutels die met `amir` beginnen in de hash en stuurt naar `verhuis.html` op het nieuwe adres. Die neemt ze een keer over (`amir.verhuisd`)
   en alleen als je van nivigon.github.io komt.
-- **Instelling bij Cloudflare**: Workers & Pages, amir, Settings, Builds: productiebranch is tijdens de proef `claude/cloudflare-verhuizing`
-  (na de overstap `main`), voorbeeldversies van andere branches staan uit.
-- **Volgorde van de overstap**: branch naar main en de productiebranch op main; `tools/oude-link/` met het echte adres in een openbare repo
-  nivigon.github.io, map `amir/`; Pages van deze repo uit terwijl hij nog openbaar is; oude link en voortgang nakijken; dan pas op privé.
+- **Instelling bij Cloudflare**: Workers & Pages, amir, Settings, Builds: productiebranch is `main`, voorbeeldversies van andere branches staan uit.
+- **De oude link**: nivigon.github.io/amir/ komt uit de openbare repo Nivigon/nivigon.github.io, map `amir/`. Daar staat alleen `tools/oude-link/index.html`
+  in (ook als `amir-king-of-africa.html`). Verandert het adres van het spel, pas dan `NIEUW` in die pagina aan, en `ADRES` in `tools/site_bouwen.py`.
+- **Terug**: repo openbaar maken, in die andere repo de map `amir/` weghalen en hier Pages weer aanzetten (branch main, map /).

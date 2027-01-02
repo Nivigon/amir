@@ -6,7 +6,7 @@ De korte cellen uit "Waar wat staat" die geen eigen notitie hebben.
 
 `index.html`, `amir-king-of-africa.html`, `SHELL`, `uitCache`, `start_url`, `amir.omleiding`
 
-Het spel is `index.html`, dus het adres is de map zelf (`nivigon.github.io/amir/`), zonder titel erin (sinds 24-12-2026).
+Het spel is `index.html`, dus het adres is de map zelf (`amir.esthaan.workers.dev`, notities/cloudflare.md; de oude link `nivigon.github.io/amir/` stuurt door), zonder titel erin (sinds 24-12-2026).
 `amir-king-of-africa.html` was tot dan het spel en is nu alleen een doorverwijzing naar `./`, met de query en de hash, voor
 oude links, bladwijzers en een webapp die voor die datum is geïnstalleerd. Haal hem niet weg.
 
