@@ -64,9 +64,9 @@ Kop in de HTML: `// ---- de speervolgorde: ...`, direct na `rugUpdate`.
   Aan berg E de speer niet meer op (`toggleSpear`), en een opgeborgen speer komt meteen terug in de hand. Standaard uit. 
 - **Spear settings** (11-12-2026, op verzoek; `SPEER_OPT`, `speerOptOpen`, `speerOptToon`, `#speeropt`): de opties staan niet
   meer als losse knoppen in de inventory maar in een eigen paneel, elk met zijn keuzes en de uitleg eronder (sinds 21-12-2026
-  nog twee: Keep room en Always hold spear; Ctrl+E staat in de uitleg van Keep room). Drie ingangen naar hetzelfde paneel: de knop Spear settings onder de speren in de inventory
-  (`invRuimteToon`, alleen met de speer), de rij Spear in Settings in het hoofdmenu (`btnspeeropt`) en Spear settings in
-  Instellingen in de pauze (`pzspeeropt`); een paneel, omdat Settings in het hoofdmenu midden in een level niet te openen is.
+  nog twee: Keep room en Always hold spear; Ctrl+E staat in de uitleg van Keep room). De knop Spear settings onder de speren in de inventory
+  (`invRuimteToon`, alleen met de speer) opent het; dezelfde rijen staan in Settings, Controls, Spear
+  (`speerOptVul` vult elk vak `.sorijen`).
   Back of Escape sluit het (een keydown in de capture-fase houdt de toetsen bij het spel weg). Een nieuwe speeroptie is een
   regel in `SPEER_OPT`: naam, keuzes, stand, zet, uitleg en eventueel aan. Mouse-over op de
   knop zet de korte uitleg in het paneel en als `title` (`SPEER_RUIMTE_UITLEG`, `invRuimteUitleg`). Bedoeling: niet per ongeluk een gewone speer oprapen en dan je Pathfinder niet meer kwijt kunnen.

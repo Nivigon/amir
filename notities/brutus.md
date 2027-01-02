@@ -106,7 +106,7 @@ shirtloze bruut met een stekelknots op zijn schouder. Hij is een baas (regel 12)
   vervang het gerust door een echt geluid met dezelfde naam), een schok, een korte hitstop en stof: een wolk op de klap
   en een spoor achter zijn voeten zolang hij schuift (`bruRaakAmir`, `bruRaakSpoor`, `BRU.raakStof`). Alleen de klap die
   echt landt doet dit, niet elk beeld van de onkwetsbaarheid erna.
-- **Nyundo: test** (pauze, Instellingen; alleen in een level of de sandbox met Nyundo): schuifjes voor de duur van de
+- **Nyundo** (pauze, Settings, Designer, Enemies; alleen in een level of de sandbox met Nyundo): schuifjes voor de duur van de
   tell, de slag, het raam en de adem tussen de slagen (procenten van de standaard, met de duur in seconden erbij), en
   een vinkje Amir onsterfelijk (`BRU_TEST`, `bruTestToon`, in `onsterfelijk()`). De browser onthoudt de stand
   (`amir.nyundotest`); ben je tevreden, neem de getallen dan over in `BRU`.

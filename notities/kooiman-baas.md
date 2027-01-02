@@ -116,7 +116,7 @@ voor de eindbaas-arena, niet voor deze mob.
   patrouille, zo gezet dat hij op je eerste nadering valt) en is daarna dood. Zo is de eerste poging de spannende.
   (`spawnVogel` alleen nog vanuit de hatch van de intro; de duik doet een half leven, `v.duel`.)
 
-**Live afstellen.** In de pauze onder Instellingen staat **Kooiman-duel: afstelling** (`pzkooibtn`, `KOOI_SCHUIF`):
+**Live afstellen.** In de pauze onder Settings, Designer, Enemies staat **Cage man** (`pzkooibtn`, `KOOI_SCHUIF`):
 schuifjes die `KOOI_DUEL` meteen aanpassen, ook bij een herstart, bewaard in de browser (`KOOI_DUEL_KEY`). Zo zoek
 je de balans in het spelen (de standoff, de loop/volgsnelheid, de tijd tot de opener, het slagbereik van de
 nadering, de knockback en zijn bereik, het slagtempo, de schade van een rake slag, hoe ver de geparede speer

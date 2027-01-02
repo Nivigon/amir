@@ -20,4 +20,4 @@ is alles donker.
 
 **De fakkel van Torch** (de vuurspuwer, 25-12-2026, wens van Tom) knettert zacht mee met dezelfde opname en dezelfde lus (`fakkelGeluid`): `torchVuur` geeft de sterkte, als deel
 van een wandfakkel vlak naast je. Je eigen fakkel `FAKKEL.geluid.torch.zelf` (0,33), die van een teamgenoot tot `ander` (0,6), minder tot `bereik` (900). Alleen het
-dichtstbijzijnde vuur telt. Dood is stil. Uit te zetten onder Settings (`#torchgel`, `torchGelZet`, `amir.torchgeluid`); de wandfakkels blijven te horen.
+dichtstbijzijnde vuur telt. Dood is stil. Een eigen schakelaar heeft het niet meer (2-1-2027): het gaat mee met Sound effects.

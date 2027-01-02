@@ -90,8 +90,8 @@ Alles los af te stellen in de pauze (Rol-worp: test, drie inklapbare groepjes); 
   schildbandiet (makkelijk), kruisboogbandiet, zweepman en het kooiman-duel, met kalebassen na de zware gevechten.
 
 - `rolWorpProef: true` in een level: drie oefendoelen (runeschijf op een paal, `rolDoelen`, `rolDoelTeken`), de rug
-  vult zich steeds aan (speren genoeg, met `rugMax: 5`), en in de pauze onder Instellingen de knop
-  **Rol-worp: test** (`pzrolw`, `ROL_WORP_SCHUIF`): vanaf welk rolframe F telt, het perfecte venster, het tempo,
+  vult zich steeds aan (speren genoeg, met `rugMax: 5`), en in de pauze onder Settings, Designer, Weapons de la van
+  de rol-worp (`pzrolw`, `ROL_WORP_SCHUIF`): vanaf welk rolframe F telt, het perfecte venster, het tempo,
   de kracht (gewoon en perfect), de timing, de klap en de vlucht, de effecten, en de hoogte en afstand van een nieuw doel. De browser onthoudt de stand
   (`amir.rolworp`). Ook in de sandbox.
 - T (in Test 60 en de sandbox) of de knop **Doel voor Amir neerzetten** zet een doel `ROL_DOEL.afstand` Amir voor
