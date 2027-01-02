@@ -19,7 +19,7 @@ async function start(w, h, wapen, lv = 'STAD_27'){
   p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(eigen)) fout.push(r.status() + ' ' + r.url().slice(eigen.length)); });
   await p.goto(eigen + '/index.html');
   await p.waitForFunction(() => typeof setLevel === 'function' && typeof STAD_LEVELS !== 'undefined', null, { timeout: 120000 }); await p.waitForTimeout(1500);
-  await p.evaluate(([w, lv]) => { const L = lv === 'STAD_32' ? STAD_32 : lv === 'STAD_36' ? STAD_36 : lv === 'STAD_39' ? STAD_39 : STAD_27; setLevel(STAD_LEVELS.indexOf(L), STAD_LEVELS); if (w){ duoKeuze.wapen = w; wapenKeuzeLevel(L); } beginPlay('medium'); }, [wapen, lv]);
+  await p.evaluate(([w, lv]) => { const L = lv === 'STAD_32' ? STAD_32 : lv === 'STAD_36' ? STAD_36 : lv === 'STAD_39' ? STAD_39 : lv === 'STAD_40' ? STAD_40 : STAD_27; setLevel(STAD_LEVELS.indexOf(L), STAD_LEVELS); if (w){ duoKeuze.wapen = w; wapenKeuzeLevel(L); } beginPlay('medium'); }, [wapen, lv]);
   await p.waitForFunction(() => running && !laadWacht && vhStartLv === level, null, { timeout: 90000 }); await p.waitForTimeout(600);
   return { p, K: p.keyboard, fout, stop: async () => { fout.push(...await p.evaluate(() => [...FOUT_GEZIEN])); zeg(!fout.length, 'geen fouten of 404', fout.slice(0, 5)); await b.close(); s.close(); },
     // op plek a (Amir van het ontwerp, 0 tot 33), met zijn voeten op y (0,21 is de straat, 2,148 de steiger)
@@ -53,7 +53,7 @@ async function kraan(lv = 'STAD_32'){
   // het mapje in City tests
   const zicht = () => p.evaluate(() => [...document.querySelectorAll('#cardsStad .kaartgroep:not(.weg) .card')].map(c => STAD_LEVELS[c.dataset.idx].name));
   await p.evaluate(() => { showMenu('menuStad'); stadToon('Ishmul'); }); const a = await zicht(); await p.evaluate(() => document.querySelector('.mapjes [data-plek="Ishmul Harbour"]').click()); const b = await zicht();
-  await p.evaluate(() => document.getElementById('btnStadTerug').click()); const c = await zicht(); zeg(!a.some(n => /Harbour/.test(n)) && b.length === 4 && b.every(n => /harbour/i.test(n)) && c.length === a.length, 'het mapje Ishmul Harbour met vier levels, en Back gaat naar Ishmul', b);
+  await p.evaluate(() => document.getElementById('btnStadTerug').click()); const c = await zicht(); zeg(!a.some(n => /Harbour/.test(n)) && b.length === 5 && b.every(n => /harbour/i.test(n)) && c.length === a.length, 'het mapje Ishmul Harbour met vijf levels, en Back gaat naar Ishmul', b);
   await g.stop();
 }
 // Stad 39: de Water Court en de haven in een straat (verfhof.een). Van het linker eind tot op de steiger en terug, over de boogbrug en langs de ene poort
@@ -72,6 +72,37 @@ async function geheel(){
   await p.evaluate(() => { window.hurtPlayer = () => {}; world = 5600; ph = 0; onGround = true; hvVijand('bandiet', 7600); camEase = null; window.V = bandieten[0]; V.base = 0; V.x = 7600; });
   zeg(await op(() => Math.abs(V.x - world) < 320 && Math.abs(V.base) < 2, null, 20000), 'een bandiet loopt van de haven langs de poort de Water Court in', await p.evaluate(() => [Math.round(V.x), V.base, V.state]));
   await p.evaluate(() => { setLevel(STAD_LEVELS.indexOf(STAD_36), STAD_LEVELS); beginPlay('medium'); }); zeg(await op(() => running && !laadWacht && vhStartLv === level && !hvEenNu && !hvEen() && /tint_wit/.test(vhImgs.straat.src || '')), 'terug in Stad 36: de gewone haven met zijn eigen straat');
+  await g.stop();
+}
+// Stad 40: het schema van de boot en de kraan (verfhof.schema, HK_PLAN). De haven loopt hier drie keer zo snel, de tijden zijn die van zijn eigen klok
+async function schema(){
+  const g = await start(800, 450, 'vuur', 'STAD_40'), { p } = g, op = (f, a, t = 20000) => p.waitForFunction(f, a, { timeout: t, polling: 30 }).then(() => true, () => false);
+  await p.evaluate(() => { window.hurtPlayer = () => {}; const st = hkStap; hkStap = dt => { for (let i = 0; i < 3; i++) st(dt); }; }); await g.zet(16, 2.148, 1);
+  zeg(await p.evaluate(() => hkPlan() && HK.uit === 0 && HK.rustig && (HK.boot === 'weg' || HK.boot === 'er') && hvGOpen().length > 0), 'in het begin: geen kraan, en de boot is weg of ligt er rustig');
+  await p.evaluate(() => { HK.boot = 'weg'; HK.dx = HV_KRAAN.weg; HK.wacht = 0.1; window.T0 = HK.klok; window.KR = 0; window.hkTel = setInterval(() => { KR = Math.max(KR, HK.uit); }, 30); });
+  zeg(await op(() => HK.boot === 'komt') && await op(() => HK.boot === 'er'), 'de boot komt vanzelf en legt aan'); const a = await p.evaluate(() => [HK.klok - T0, HK.wacht, KR, HK.mens.length, hvGOpen().length]);
+  zeg(a[0] > 11.5 && a[0] < 13.5 && a[1] >= 44 && a[1] <= 90 && !a[2] && !a[3] && a[4] > 0, 'rustig (12 s), zonder vijanden en zonder kraan, en de bakken blijven open', a);
+  await p.evaluate(() => { HK.wacht = 0.1; T0 = HK.klok; }); zeg(await op(() => HK.boot === 'gaat') && await op(() => HK.boot === 'weg'), 'en vaart weer weg'); const b = await p.evaluate(() => [HK.klok - T0, HK.wacht, KR]); zeg(b[0] > 13.5 && b[0] < 15.5 && b[1] >= 59 && b[1] <= 120 && !b[2], 'rustig (14 s), en hij is dan 1 tot 2 minuten weg', b);
+  await p.evaluate(() => { HK.boot = 'er'; HK.dx = 0; HK.rustig = true; HK.wacht = 80; }); await p.click('#havenkraan0'); zeg(await op(() => HK.boot === 'gaat' && HK.rustig && HK.roep && !hvGOpen().length), 'Boat terwijl hij er rustig ligt: hij vaart eerst weg, de bakken zijn dicht');
+  zeg(await op(() => HK.boot === 'komt' && !HK.rustig && HK.mens.length === 6 && HK.uit === 0), 'en komt terug met zes vijanden, nog zonder kraan'); zeg(await op(() => HK.boot === 'komt' && HK.uit >= 1), 'de kraan is uitgedraaid voor hij aanlegt');
+  zeg(await op(() => HK.mens.length === 0 && HK.fase === 'rust' && bandieten.length + schildmannen.length + kruisbogen.length === 6, null, 30000), 'alle zes zijn aan land'); zeg(await op(() => HK.uit === 0) && await p.evaluate(() => hkVijanden() === 6), 'de kraan draait weg, ook als het gevecht nog loopt'); zeg(await op(() => HK.boot === 'weg' && HK.rustig), 'en de boot is weg');
+  await p.click('#havenkraan1'); zeg(await p.evaluate(() => !hkVijanden() && hvGOpen().length > 0), 'Clear haalt ze weg');
+  await p.evaluate(() => { clearInterval(hkTel); setLevel(STAD_LEVELS.indexOf(STAD_39), STAD_LEVELS); beginPlay('medium'); }); await op(() => running && !laadWacht && vhStartLv === level); zeg(await p.evaluate(() => !hkPlan() && HK.uit === 1 && HK.boot === 'weg' && getComputedStyle(document.getElementById('havenkraan4')).display === 'none'), 'terug in Stad 39: de kraan staat er weer, geen knop Waves');
+  await g.stop();
+}
+// de tien rondes (HK_RONDE): iedereen komt binnen waar hij hoort, de helft met de boot. Alles wordt meteen verslagen en de haven loopt vier keer zo snel
+async function golven(){
+  const g = await start(800, 450, 'vuur', 'STAD_40'), { p } = g, op = (f, a, t = 20000) => p.waitForFunction(f, a, { timeout: t, polling: 30 }).then(() => true, () => false);
+  zeg(await p.evaluate(() => { for (let i = 0; i < 300; i++){ const r = hkRij(); if (r.length !== 10 || r.filter(Boolean).length !== 5 || r[0] || r.some((b, j) => j > 1 && b === r[j - 1] && b === r[j - 2])) return false; } return true; }), 'de rij: tien rondes, vijf met de boot, de eerste niet, nooit drie keer hetzelfde achter elkaar');
+  { const kies = () => p.evaluate(() => ['bandiet', 'schildman', 'kruisboogbandiet', 'chaser'].map(k => [...new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => hkKies(k, i)))].sort().join('')).join(' ')), uit = []; for (const [a, y] of [[16, 2.148], [27, 0.21], [6, 0.21]]){ await g.zet(a, y, 1); uit.push(await kies()); }
+    zeg(uit.join() === '0123 013 01 0123,3 3 3 13,2 2 2 02', 'iedereen krijgt een ingang vanwaar hij bij Amir kan komen (steiger, kade, straat links)', uit); }
+  await g.zet(16, 2.148, 1);
+  await p.evaluate(() => { window.hurtPlayer = () => {}; const st = hkStap; hkStap = dt => { for (let i = 0; i < 4; i++) st(dt); }; window.LOG = {}; window.PLEK = []; const in0 = hkIngang; hkIngang = (k, w) => { const n = bandieten.length + schildmannen.length + kruisbogen.length; in0(k, w); const s = [...bandieten, ...schildmannen, ...kruisbogen].pop(); PLEK.push([w, bandieten.length + schildmannen.length + kruisbogen.length - n]); if (w > 1){ const q = [...bandieten, ...schildmannen, ...kruisbogen].map(s => Math.abs(s.x - world)); if (Math.max(...q) < W / 2 / nowScale() * 0.98) PLEK.push(['in beeld', w, ...q]); } };
+    window.hkTel = setInterval(() => { const R = HK.ronde; if (!R || !R.bezig) return; const L = LOG[R.n] || (LOG[R.n] = { boot: false, kr: 0, rij: R.rij[R.n - 1] }); if (HK.boot === 'komt' && !HK.rustig) L.boot = true; L.kr = Math.max(L.kr, HK.uit); if (!R.komen.length && !HK.roep && !HK.mens.length) for (const l of [bandieten, schildmannen, kruisbogen]) l.length = 0; }, 40); });
+  await p.click('#havenkraan4'); zeg(await op(() => HK.ronde && HK.ronde.n === 1 && /^Wave 1 of 10$/.test(document.getElementById('havenkraan4').textContent)), 'Waves begint met ronde 1');
+  const klaar = await op(() => !HK.ronde, null, 95000), r = await p.evaluate(() => { clearInterval(hkTel); return { LOG, PLEK }; }), L = Object.values(r.LOG);
+  zeg(klaar && L.length === 10, 'alle tien de rondes zijn gespeeld', L.length); zeg(L.every(q => q.boot === q.rij && (q.rij ? q.kr === 1 : true)), 'de boot en de kraan komen alleen in hun eigen rondes', L);
+  zeg([0, 1, 2, 3].every(w => r.PLEK.some(q => q[0] === w)) && r.PLEK.every(q => q[0] !== 'in beeld' && q[1] === 1), 'de anderen komen uit beide deuren en van beide kanten, buiten beeld', r.PLEK.length + ' vijanden ' + JSON.stringify(r.PLEK.filter(q => q[1] !== 1 || q[0] === 'in beeld').slice(0, 3)));
   await g.stop();
 }
 async function lopen(){
@@ -327,4 +358,4 @@ async function overloop(){
   zeg(r.lijven >= wie, 'vanuit de geheime ruimte zie je de vijanden buiten', r); zeg(r.kwijt, 'en zij zijn je daar kwijt'); zeg(Math.abs(r.hoogte[2] - 2.148) < 0.03, 'wie voor de ruimte langs staat zakt er niet in', r.hoogte);
   await g.stop();
 }
-(async () => { if (deel === 'foto') await foto(); else for (const [n, f] of Object.entries({ lopen, springen, overloop, boot, geluid, deuren, geheim, mwenge, vogels, kraan, kraan2: () => kraan('STAD_36'), geheel, kraan3: () => kraan('STAD_39') })) if (deel === 'alles' || deel === n) await f(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0); })();
+(async () => { if (deel === 'foto') await foto(); else for (const [n, f] of Object.entries({ lopen, springen, overloop, boot, geluid, deuren, geheim, mwenge, vogels, kraan, kraan2: () => kraan('STAD_36'), geheel, kraan3: () => kraan('STAD_39'), schema, golven })) if (deel === 'alles' || deel === n) await f(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0); })();
