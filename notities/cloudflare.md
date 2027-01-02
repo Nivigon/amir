@@ -24,3 +24,4 @@ Wat op `main` komt, gaat vanzelf live in 3 tot 4 minuten (te volgen als check "W
 - **De oude link**: nivigon.github.io/amir/ komt uit de openbare repo Nivigon/nivigon.github.io, map `amir/`. Daar staat alleen `tools/oude-link/index.html`
   in (ook als `amir-king-of-africa.html`). Verandert het adres van het spel, pas dan `NIEUW` in die pagina aan, en `ADRES` in `tools/site_bouwen.py`.
 - **Terug**: repo openbaar maken, in die andere repo de map `amir/` weghalen en hier Pages weer aanzetten (branch main, map /).
+- **app/**: `app/index.html` (de spelersversie) en `app/lijst.json`, voor de knop Update in het Windows-programma (`notities/windows.md`).

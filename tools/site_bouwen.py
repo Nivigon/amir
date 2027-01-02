@@ -129,6 +129,8 @@ def zet_versie() -> None:
         f.write(html.replace(kop, kop + '\n<meta name="versie" content="%s">' % tijd, 1))
     with open(os.path.join(DOEL, 'versie.json'), 'w', encoding='utf-8') as f:
         json.dump({'tijd': tijd, 'updates': updates(), 'snij': snij_maker()}, f, ensure_ascii=False)
+    import windows_bouwen       # waar de knop Update in het Windows-programma naar kijkt (notities/windows.md)
+    windows_bouwen.site_app(DOEL, tijd)
 
 
 def main() -> int:

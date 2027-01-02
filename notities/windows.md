@@ -1,0 +1,42 @@
+# Het Windows-programma
+
+Wat dit is: Amir als programma voor spelers, op weg naar Steam (wens van Tom, 2-1-2027). Hetzelfde spel, zonder alles van de designer.
+
+## Wat erin zit
+
+- Wel: de Tutorial met Practice your skills en The Back Streets, Survival alleen, en Co-op, met Kofara, The Broken Tower, Ishmul, The Raid en Random map.
+- Niet: de designer (rol, wachtwoordvak, schuifjes), Test Lab, Level Editor, Campaign, King's Arena, The Gates, Duel, Co-op Episode,
+  The Caravan, The Heist, de Arena en Five Lives. Is een map af, zet hem dan in `SPELER_MAPS`.
+- `SPELER` in `index.html` is waar als `<meta name="spelersversie">` er staat; de bouwstap zet die erin. In de HTML: `nietSpeler` en
+  `alleenSpeler`. De rol `designer` bestaat dan niet (`tlogRol`). Het script is gelijk aan dat van de site (anders klopt `mpCode` niet en kan
+  iemand in het programma niet samen spelen met iemand in de browser), dus de code van de testlevels zit er nog in, zonder weg ernaartoe.
+
+## Hoe het werkt
+
+- Electron (een eigen Chromium, vaste versie in `tools/windows_bouwen.py`), het spel staat op `app://amir`. `windows/main.js` is het venster,
+  `windows/opslag.js` de bestanden, `windows/preload.js` de brug (`window.amirApp`: kijk, haal, herstart, sluit).
+- Alle bestanden zitten in een groot bestand, `resources/spel/spel.bin`, met `lijst.json` ernaast: 36.000 losse plaatjes uitpakken duurt op
+  Windows heel lang. Meegenomen: de lijst van het spel (`offline-assets.json`) zonder `ALLEEN_TEST`, met de bijgesneden sprites.
+- Ontbreekt er toch een bestand, dan haalt hij het van de site (`vangnet`). De test zet dat uit en meldt het als FOUT.
+- De voortgang staat op de computer van de speler (`%APPDATA%/amir-sun-and-bone`), los van die in de browser.
+
+## Bijwerken
+
+- De site krijgt bij elke uitrol `app/index.html` en `app/lijst.json` (`site_app`). Het programma vergelijkt die met wat het heeft en zegt het als
+  er iets nieuws is. De speler drukt op Update now: alleen wat anders is komt binnen, elk bestand wordt op zijn hash nagekeken, en pas als
+  alles er is telt de nieuwe versie. Breekt het af, dan blijft de oude werken.
+- Dus wat op `main` komt, krijgt iedereen met het programma ook aangeboden. Alleen een nieuwe Electron of een wijziging in `windows/` vraagt
+  een nieuwe download van het hele programma. Op Steam doet Steam het bijwerken zelf.
+
+## Bouwen en testen
+
+```
+python3 tools/gen-offline-manifest.py            de bijgesneden sprites en de lijst (zet offline-assets.json daarna terug met git checkout)
+python3 tools/windows_bouwen.py                  .windows/Amir/ en .windows/Amir-Windows.zip (nodig: Pillow, en npm i resedit)
+xvfb-run node tools/windows_test.js PAK menu     ook: levels, survival, update, coop, coopweb
+```
+
+`.github/workflows/windows.yml` bouwt hem bij een push op `claude/windows-programma` en start hem op een echte Windows-computer.
+
+Nog niet: een handtekening onder het programma (Windows waarschuwt daarom bij de eerste keer openen) en een versie voor Linux (de code draait er al
+wel op, de tests gebruiken dat).
