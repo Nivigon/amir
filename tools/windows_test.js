@@ -34,7 +34,7 @@ async function browser(){
   const s = http.createServer((q, r) => { const u = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (!u.startsWith(R)){ r.writeHead(403); return r.end(); } fs.readFile(u, (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': T[path.extname(u)] || 'application/octet-stream' }); r.end(d); }); });
   await new Promise(o => s.listen(0, '127.0.0.1', o));
   const b = await require('playwright').chromium.launch(), p = await (await b.newContext({ serviceWorkers: 'block' })).newPage(); p.fouten = [];
-  await p.goto('http://127.0.0.1:' + s.address().port + '/index.html'); await p.waitForFunction(() => typeof setLevel === 'function' && typeof MP_KAARTEN !== 'undefined' && document.readyState === 'complete', null, { timeout: 120000 });
+  await p.goto('http://127.0.0.1:' + s.address().port + '/index.html', { waitUntil: 'domcontentloaded', timeout: 120000 }); await p.waitForFunction(() => typeof setLevel === 'function' && typeof MP_KAARTEN !== 'undefined' && document.readyState === 'complete', null, { timeout: 120000 });
   await p.evaluate(() => { tlogStuur = () => {}; }); return { a: { close: async () => { await b.close(); s.close(); } }, p };
 }
 const naam = async p => { await p.click('#btnTester'); await p.fill('#rolnaam', 'proef'); await p.click('#rolgo'); await p.waitForFunction(() => document.querySelector('#menuMain.on,#menuKlaar.on')); await p.evaluate(() => { if (document.getElementById('menuKlaar').classList.contains('on')) startKlaarKies(false); }); await p.waitForSelector('#menuMain.on'); await p.evaluate(() => { fsStartZet('nooit', true); }); };
@@ -104,7 +104,8 @@ async function na(w, n){
     const t0 = Date.now(), w = await open({ site, begin: true }), p = w.p; zeg(/begin\.html$/.test(p.url()), 'de eerste start haalt het spel op');
     if (!echt){ await p.waitForSelector('#weer', { state: 'visible', timeout: 120000 }); await foto(p, '12_begin_weg'); zeg(true, 'valt het internet weg, dan een knop om verder te gaan', await p.evaluate(() => document.getElementById('balk').style.width)); stuk = false; await p.click('#weer'); }
     await wacht(2500); await foto(p, '13_begin'); console.log('      ' + await p.evaluate(() => document.getElementById('tel') && document.getElementById('tel').textContent).catch(() => ''));
-    const ok = await p.waitForURL(/index\.html$/, { timeout: 900000 }).then(() => true, () => false); zeg(ok, 'daarna opent het spel', Math.round((Date.now() - t0) / 1000) + ' s');
+    const klok = setInterval(() => p.evaluate(() => document.getElementById('tel').textContent).then(t => console.log('      ' + Math.round((Date.now() - t0) / 1000) + ' s: ' + t), () => {}), 30000);
+    const ok = await p.waitForURL(/index\.html$/, { timeout: 900000 }).then(() => true, () => false); zeg(ok, 'daarna opent het spel', Math.round((Date.now() - t0) / 1000) + ' s'); clearInterval(klok);
     await p.waitForFunction(() => typeof setLevel === 'function' && document.readyState === 'complete', null, { timeout: 120000 });
     zeg(true, 'bestanden die niet kwamen', await w.a.evaluate(() => global.opslag.mist(global.opslag.lijst).map(v => v[2]).slice(0, 10)));
     await p.evaluate(() => { tlogStuur = () => {}; }); await naam(p); await p.evaluate(() => { setLevel(0, TUT_LEVELS); runReset(); beginPlay('normal'); }); zeg(await klaar(p), 'The First Hunt laadt'); await na(w, 'niets gemist'); await w.a.close();
