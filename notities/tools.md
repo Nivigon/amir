@@ -669,6 +669,13 @@ een dak, de flex van een teamgenoot en de tas als je dood bent. `node tools/spee
 beelden), `node tools/jeradi_solo_test.js [map]` (de lobby, de knikkerzak, Off en alleen spelen) en `node tools/mptest.js --jeradi
 --spelers 2 [--kaart raid|heist|dye] [--naKivuli]`. Draai de Co-op-proeven een voor een: twee tegelijk vraagt te veel geheugen.
 
+## Doeken die elk beeld veranderen
+
+Een los doek dat in hetzelfde beeld eerst getekend en dan op het speelveld gelegd wordt, laat de videochip wachten. Zonder videokaart zie je
+dat niet; op Toms laptop (2-1-2027, Kofara met Torch, scherp) kostten twee dieren in kooien zo 48 in plaats van 59 beelden per seconde, terwijl
+Soepel in plaats van scherp en de lichtlaag weglaten niets scheelden. Bak zoiets een keer per plaatje (`dkDonkerBeeld`). Meten: zet op een echte
+videokaart een tekenfunctie even op `() => {}` en vergelijk de beelden per seconde en `LAGM.js`.
+
 ## Wat een map kost: tools/ishmul_meet.js
 
 `node tools/ishmul_meet.js` start een map van Co-op Survival (`--kaart ishmul`, `heist`, `dye`, `raid`, `karavaan`) en meet de MB's per

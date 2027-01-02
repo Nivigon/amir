@@ -50403,10 +50403,10 @@ function dkBouw(c, k, bx, by, A){
     if (b){
       const S = DKOOI.schaduw, st = k.st;
       // het silhouet: gaat de deur open, dan ebt het weg terwijl hij naar buiten stapt (buiten is hij gewoon)
-      const sil = !S.aan ? 0 : (k.doek ? S.silDoek : S.sil)
+      const vol = k.doek ? S.silDoek : S.sil, sil = !S.aan ? 0 : vol
         * (st && st.fase === 'open' ? Math.max(0, 1 - st.t / (DKOOI.open.wacht + DKOOI.open.uit * 0.5)) : 1);
       c.save(); c.globalAlpha *= dkDonker(k);
-      if (sil > 0) dkSilhouet(c, b, (b.x - k.x) * fl, b.face * fl, bl, bt, bw, bh, sil);
+      if (sil > 0) dkSilhouet(c, b, (b.x - k.x) * fl, b.face * fl, bl, bt, bw, bh, sil, vol);
       else { c.save(); c.beginPath(); c.rect(bl, bt, bw, bh); c.clip(); dkBeestTeken(c, b, (b.x - k.x) * fl, bt + bh, b.face * fl); c.restore(); }
       c.restore();
     }
@@ -50419,23 +50419,24 @@ function dkBouw(c, k, bx, by, A){
   if (P && imgReady(di)) c.drawImage(di, x0 + P[0] * w, y0 + P[1] * h, P[2] * w, P[3] * h);
   c.restore();
 }
-// het beest als silhouet: op een los canvas (in schermpixels, de binnenkant van de kooi) getekend en met source-atop
-// donker ingekleurd, zodat alleen zijn vorm en beweging overblijven; dan als een plaatje terug in de kooi
-let dkSilDoek = null;
-function dkSilhouet(c, b, px, face, bl, bt, bw, bh, sil){
-  const T = c.getTransform(), sx = Math.hypot(T.a, T.b) || 1;
-  const W = Math.max(1, Math.ceil(bw * sx)), H = Math.max(1, Math.ceil(bh * sx));
-  if (!dkSilDoek) dkSilDoek = document.createElement('canvas');
-  const D = dkSilDoek; if (D.width < W) D.width = W; if (D.height < H) D.height = H;
-  const g = D.getContext('2d');
-  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
-  g.setTransform(sx, 0, 0, sx, -bl * sx, -bt * sx);
-  dkBeestTeken(g, b, px, bt + bh, face);
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.globalCompositeOperation = 'source-atop';
-  g.fillStyle = 'rgba(16,10,7,' + sil + ')'; g.fillRect(0, 0, W, H);
-  g.globalCompositeOperation = 'source-over';
-  c.drawImage(D, 0, 0, W, H, bl, bt, bw, bh);
+// het beest als silhouet: zijn plaatje met source-atop donker ingekleurd, zodat alleen zijn vorm en beweging overblijven, en dan
+// binnen de kooi getekend. De donkere kopie wordt per plaatje een keer gebakken (dkDonkerBeeld). Dat gebeurde elk beeld opnieuw op een
+// gedeeld doek, en daar moest de videochip op wachten: op Toms laptop (2-1-2027, Kofara) 48 in plaats van 59 beelden per seconde.
+const dkDonkerBak = new WeakMap();
+function dkDonkerBeeld(im, vol){                     // vol: hoe donker (DKOOI.schaduw.sil of silDoek)
+  let per = dkDonkerBak.get(im); if (!per) dkDonkerBak.set(im, per = {});
+  if (per[vol]) return per[vol];
+  const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height; if (!w || !h) return null;
+  const D = document.createElement('canvas'); D.width = w; D.height = h; const g = D.getContext('2d');
+  g.drawImage(im, 0, 0, w, h); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(16,10,7,' + vol + ')'; g.fillRect(0, 0, w, h);
+  return per[vol] = D;
+}
+function dkSilhouet(c, b, px, face, bl, bt, bw, bh, sil, vol){   // sil: hoe donker nu; zakt hij onder vol (de deur gaat open), dan schijnt het gewone plaatje erdoor
+  const im = b.img && imgReady(b.img) ? dkDonkerBeeld(b.img, vol) : null, q = Math.min(1, sil / vol);
+  c.save(); c.beginPath(); c.rect(bl, bt, bw, bh); c.clip();
+  if (q < 1 || !im) dkBeestTeken(c, b, px, bt + bh, face);
+  if (im){ c.globalAlpha *= q; dkBeestTeken(c, b, px, bt + bh, face, im); }
+  c.restore();
 }
 // het donker in de kooi als verloop: bovenin en achterin zwaar, onderin bij de tralies licht, onder een doek zwaarder.
 // dek (het veld dekking) schuift het geheel: 0,3 is de standaard zonder doek
@@ -50516,10 +50517,10 @@ function dkBeest(k, A){
 }
 const dkMod = (a, n) => ((a % n) + n) % n;   // de x is negatief, dus een modulo die altijd positief is
 // teken het beest met zijn voetpunt op (px, py), face 1 naar rechts
-function dkBeestTeken(c, b, px, py, face){
+function dkBeestTeken(c, b, px, py, face, im = b && b.img){   // im: een eigen kopie van zijn plaatje (dkDonkerBeeld)
   if (!b || !b.img || !imgReady(b.img)) return;
   c.save(); c.translate(px, py); if (face !== b.native) c.scale(-1, 1);
-  c.drawImage(b.img, -b.ax, -b.ay, b.w, b.h); c.restore();
+  c.drawImage(im, -b.ax, -b.ay, b.w, b.h); c.restore();
 }
 // de hoek van het deurtje: 90 is dicht (op de kant, onzichtbaar), dan zwaait het in zwaai s open en wiebelt het uit
 function dkDeurHoek(t){
