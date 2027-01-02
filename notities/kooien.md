@@ -59,8 +59,9 @@ Spawn op een kooi: `{x, k: 'bandiet', dak: 'kooi'}` (`stadDakPlek` kiest dan all
   (`STAD_SLAG.ton`) en een contactstreep. Stoep en voorgrond worden een keer per maat en schaal in een eigen canvas
   gebakken (`dkPlaat`, `dkCache`).
 - **De kooischaduw** (`DKOOI.schaduw`, `dkSilhouet`, `dkSchaduwVerloop`): je moet moeilijk kunnen zien wat erin zit.
-  Het beest wordt op een los canvas getekend en met source-atop donker ingekleurd (`sil` 0,8, met doek `silDoek` 0,9),
-  zodat alleen zijn vorm en beweging overblijven; gaat de deur open, dan ebt het silhouet weg terwijl hij naar buiten
+  Zijn plaatje wordt een keer per plaatje met source-atop donker ingekleurd (`dkDonkerBeeld`, `sil` 0,8, met doek `silDoek` 0,9)
+  en daarna binnen de kooi getekend, zodat alleen zijn vorm en beweging overblijven. Nooit meer elk beeld inkleuren op een gedeeld doek:
+  dat kostte op Toms laptop een vijfde van de beelden (`notities/tools.md`, "Doeken die elk beeld veranderen"); gaat de deur open, dan ebt het silhouet weg terwijl hij naar buiten
   stapt. Daaroverheen een verloop in plaats van een egale laag: bovenin zwaar (`boven`), onderin licht (`onder`), onder
   het doek nog wat donkerder (`doek`). `aan: false` geeft de oude egale laag. Geprobeerd en afgewezen (2-12-2026): de
   onderkant lichter (dan lees je de vorm juist beter) en schuine banen licht door de spijlen (lazen als glas).

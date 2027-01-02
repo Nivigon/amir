@@ -14,10 +14,10 @@ let mis = 0; const meld = (ok, t, wat) => { if (!ok) mis++; console.log((ok ? 'O
 const KAART = /_zones\.png|_lijf\.png|_boven\.png|amir_vacht\/.*\.png|\/(pf|sp|ar)_[kl]\d+\.png/;
 let traag = 0, dicht = null;                       // ms vertraging op de kleurkaarten, en welke er helemaal niet komen
 const srv = http.createServer((q, r) => {
-  const u = decodeURIComponent(q.url.split('?')[0]);
-  if (dicht && dicht.test(u)){ r.writeHead(503); r.end(); return; }
+  const u = decodeURIComponent(q.url.split('?')[0]), kaal = u.replace(/\.\d+_\d+_\d+_\d+\.png$/, '.png');   // kaal: een bijgesneden sprite (snij/) telt als zijn volle plaatje
+  if (dicht && dicht.test(kaal)){ r.writeHead(503); r.end(); return; }
   const go = () => fs.readFile(path.join(ROOT, u), (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TYPES[path.extname(u)] || 'application/octet-stream' }); r.end(d); });
-  if (traag && KAART.test(u)) setTimeout(go, traag); else go();
+  if (traag && KAART.test(kaal)) setTimeout(go, traag); else go();
 });
 // in de pagina: elk frame dat Amir met dit wapen kan tonen een keer tekenen, zoals het spel het doet (broekBeeld)
 function alles(){

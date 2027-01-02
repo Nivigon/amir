@@ -14,10 +14,16 @@ een tester na een update niet alles opnieuw te downloaden, alleen wat anders is.
 """
 
 import hashlib
+import importlib
 import json
 import os
+import re
+import sys
 
 import decor_webp
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+gen_snij = importlib.import_module('gen-snij')
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -156,7 +162,13 @@ ALLEEN_TEST = {
 }
 
 
+def zonder_snij(rel: str) -> str:
+    """Een bijgesneden sprite (tools/gen-snij.py) hoort bij hetzelfde als zijn volle plaatje: snij/a/b.16_0_594_301.png is a/b.png"""
+    return re.sub(r'\.\d+_\d+_\d+_\d+\.png$', '.png', rel[len('snij/'):]) if rel.startswith('snij/') else rel
+
+
 def kaal_pad(rel: str) -> str:
+    rel = zonder_snij(rel)
     return rel[len('klein/'):] if rel.startswith('klein/') else rel
 
 
@@ -200,6 +212,21 @@ def collect():
     return files
 
 
+def met_snij(files):
+    """Waar een bijgesneden versie van is, laadt het spel die (SNIJ): dan hoort die in de lijst, en het volle plaatje niet."""
+    boek = os.path.join(ROOT, 'snij', 'bron.json')
+    if not os.path.exists(boek):
+        return files
+    with open(boek, encoding='utf-8') as fh:
+        m = json.load(fh)
+    uit = {}
+    for rel, size in files:
+        e = m.get(rel)
+        doel = rel if not (e and e[1]) else gen_snij.naam(e[2] if len(e) > 2 else rel, e[1])
+        uit[doel] = size if doel == rel else os.path.getsize(os.path.join(ROOT, doel))
+    return sorted(uit.items())
+
+
 def inhoud_hash(rel: str) -> str:
     """Acht tekens sha1 over de inhoud: genoeg om een vervangen bestand te herkennen."""
     h = hashlib.sha1()
@@ -212,7 +239,10 @@ def inhoud_hash(rel: str) -> str:
 def main():
     for f in decor_webp.controle():
         print('LET OP: ' + f + ' (python3 tools/decor_webp.py)')
-    assets = collect()
+    # eerst de lege randen van nieuwe of vervangen sprites (snij/): het spel laadt de gesneden versie, dus een oude snede zou de
+    # oude tekening laten zien. Ongewijzigde plaatjes slaat hij over, dat kost een paar tellen.
+    gen_snij.main()
+    assets = met_snij(collect())
 
     # de inhoud telt, niet alleen de grootte: een vervangen sprite van precies dezelfde grootte
     # gaf vroeger geen nieuwe versie, en bleef dan oud in de cache hangen
@@ -225,9 +255,10 @@ def main():
     # speelt er maar één van, dus de service worker haalt ook maar één set binnen.
     # Hier alvast uitrekenen hoeveel bytes dat per set is, zodat het startmenu de
     # juiste download kan noemen.
-    klein = {rel[len('klein/'):] for rel, _ in assets if rel.startswith('klein/')}
+    klein = {zonder_snij(rel)[len('klein/'):] for rel, _ in assets if zonder_snij(rel).startswith('klein/')}
 
     def in_set(rel, set_naam):
+        rel = zonder_snij(rel)
         is_klein = rel.startswith('klein/')
         if set_naam == 'groot':
             return not is_klein

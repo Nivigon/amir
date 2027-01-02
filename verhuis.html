@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Amir: Sun and Bone</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1a1018;color:#f3e6da;font:16px/1.5 system-ui,sans-serif}</style>
+</head>
+<body>
+<p>Bringing your progress along...</p>
+<script>
+// Neemt de voortgang over van het oude adres (tools/oude-link/index.html stuurt hierheen, met alles in de hash;
+// een hash gaat nooit naar de server). Een keer per browser: daarna telt wat hier staat. Uitleg: notities/cloudflare.md
+(async () => {
+  const OUD = ['https://nivigon.github.io'];
+  try {
+    const van = document.referrer ? new URL(document.referrer).origin : '';
+    const ruw = location.hash.slice(1);
+    if (ruw && OUD.includes(van) && !localStorage.getItem('amir.verhuisd')) {
+      const b = Uint8Array.from(atob(ruw.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+      const tekst = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+      const alles = JSON.parse(tekst);
+      for (const k of Object.keys(alles)) if (/^amir/i.test(k) && typeof alles[k] === 'string') localStorage.setItem(k, alles[k]);
+      localStorage.setItem('amir.verhuisd', new Date().toISOString());
+    }
+  } catch (e) { console.warn('voortgang overnemen mislukt', e); }
+  location.replace('./');
+})();
+</script>
+</body>
+</html>

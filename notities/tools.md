@@ -287,6 +287,8 @@ en Buy ligt (drie schermen), de tweede klik op een upgrade, het licht en de deur
 
 ## Five Lives: tools/fivelives_test.js
 
+`node tools/fivelives_beeld_test.js [camera|links|rechts|vlakbij|hoek]` kijkt of de camera doet als in Ishmul en of elke soort vijand eerst het beeld in loopt voor hij aanvalt.
+
 `node tools/fivelives_survival_test.js deel 1` tot `deel 4` loopt de kaart Five Lives in Survival solo na: de put, elke soort, de winkel, negen rondes, game over.
 
 `node tools/fivelives_test.js` loopt Stad 38 na (met `STAD=33` ervoor de eerste versie): de takel, de lagen zonder E, het luik, de ingangen, de chaser en de rondes. `deel 1` tot `deel 4` mogen
@@ -666,6 +668,13 @@ een dak, de flex van een teamgenoot en de tas als je dood bent. `node tools/spee
 `node tools/jeradi_test.js [map]` (sandbox: wandelen, fluisteren, betrapt, zijn kistje, met zijn rug naar ons, nergens een sprong tussen de
 beelden), `node tools/jeradi_solo_test.js [map]` (de lobby, de knikkerzak, Off en alleen spelen) en `node tools/mptest.js --jeradi
 --spelers 2 [--kaart raid|heist|dye] [--naKivuli]`. Draai de Co-op-proeven een voor een: twee tegelijk vraagt te veel geheugen.
+
+## Doeken die elk beeld veranderen
+
+Een los doek dat in hetzelfde beeld eerst getekend en dan op het speelveld gelegd wordt, laat de videochip wachten. Zonder videokaart zie je
+dat niet; op Toms laptop (2-1-2027, Kofara met Torch, scherp) kostten twee dieren in kooien zo 48 in plaats van 59 beelden per seconde, terwijl
+Soepel in plaats van scherp en de lichtlaag weglaten niets scheelden. Bak zoiets een keer per plaatje (`dkDonkerBeeld`). Meten: zet op een echte
+videokaart een tekenfunctie even op `() => {}` en vergelijk de beelden per seconde en `LAGM.js`.
 
 ## Wat een map kost: tools/ishmul_meet.js
 
