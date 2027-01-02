@@ -18839,7 +18839,7 @@ function acVersterkers(){
 // De <audio>'s in de HTML komen er vanzelf bij; wat het script zelf maakt meld je hier aan met
 // geluidAan(...), meteen op de regel waar je het maakt.
 const alleGeluiden = new Set();
-function geluidAan(...lijst){ for (const a of lijst) if (a) alleGeluiden.add(a); return lijst[0]; }
+function geluidAan(...lijst){ for (const a of lijst) if (a){ alleGeluiden.add(a); spraakVolg(a); } return lijst[0]; }   // spraakVolg: is het een stem, dan laat Amir hem uitpraten (SPRAAK)
 // Elementen die via createMediaElementSource aan de versterker hangen. Hun geluid gaat door de
 // AudioContext, dus a.muted op het element zelf doet niets meer. geluidOntgrendel slaat ze daarom
 // over bij het stille startje: dat zou hier geen stil startje zijn maar het geluid zelf, en ze
@@ -25019,7 +25019,7 @@ function playSkelet(){
   skeletSnd.play().catch(() => {});
 }
 function playNee(){
-  if (!wantSound || amirZwijg()) return;
+  if (!wantSound || !amirMagZeggen()) return;
   try { neeSnd.currentTime = 0; } catch (e) {}
   neeSnd.volume = SKELET.nee.vol;
   neeSnd.play().catch(() => {});
@@ -81638,10 +81638,11 @@ function mtStemEind(k){ const d = MT_STEM.regels[k].delen; return d[d.length - 1
 function mtStemStap(dt){
   const s = mt.stem; if (!s) return;
   if (s.wacht > 0){ s.wacht -= dt; if (s.wacht > 0) return; s.wacht = 0; }
-  if (!s.gestart){ s.gestart = true; mtStemStart(); }
+  if (!s.gestart){ s.gestart = true; amirValStil(); mtStemStart(); }   // zij praat via de AudioContext, dus hier en hieronder voor SPRAAK
   s.t += dt;
   const t = mtStemTijd(), R = MT_STEM.regels[s.k];
   if (R.godMoment && !s.god && t >= MT_STEM.god.van){ s.god = true; mt.godT = 0; shake = Math.max(shake, MT_STEM.god.schud); }
+  if (mtPraatNu()) spraakEind = performance.now();
   if (t > mtStemEind(s.k) + MT_STEM.na) mt.stem = null;
 }
 function mtPraatNu(){ return !!(mt && mt.stem && mt.stem.wacht <= 0 && mtStemTijd() < mtStemEind(mt.stem.k)); }
@@ -86968,6 +86969,7 @@ function playRaak(){
 // gesproken zin meld je aan met praatStem (om een banStemmen-pool heen); praatBezig kijkt of er een loopt.
 // Het "ta soul, rest" na een verslagen baas blijft, maar wacht tot diens laatste woorden uit zijn.
 const PRAAT_STEMMEN = [];
+spraakNu = new Map(); spraakAmir = new Set();           // zie SPRAAK hieronder
 function praatStem(k){ if (k) for (const a of k.pool) PRAAT_STEMMEN.push(a); return k; }
 function praatBezig(){ return PRAAT_STEMMEN.some(a => !a.paused && !a.ended); }
 function baasBezig(){
@@ -86977,7 +86979,55 @@ function baasBezig(){
   if (b && b.lvl && b.afzet != null){ const r = bavRust.get(b); if (!(r && r.fase === 'dood')) return true; }
   return false;
 }
-function amirZwijg(){ return praatBezig() || baasBezig() || mtPraatNu(); }
+function amirZwijg(){ return praatBezig() || !anderStil(SPRAAK.kreetNa) || baasBezig(); }
+// ---- Amir laat een ander uitpraten, met rust ervoor en erna (SPRAAK, Tom, 2-1-2027) ----
+// Elk geluid van het spel meldt zich bij geluidAan, en aan de naam van het bestand zien we wie er praat: een ander (ander) of
+// Amir (amir). Een nieuwe stem in een van deze mappen doet dus vanzelf mee; ligt hij ergens anders, zet hem dan in `ander`.
+// Na: pas `na` s nadat de laatste uitgepraat is zegt Amir weer een zin (een kreet van pijn al na kreetNa s).
+// Ervoor: staat hij bij iemand die zo iets kan gaan zeggen, dan begint hij er niet aan (spraakKomt). Begint er toch een ander
+// terwijl Amir nog praat, dan zakt Amir in `uit` s weg. Alleen de gids en NPC's tellen, vijanden niet (Tom, 2-1-2027).
+const SPRAAK = {
+  na: 2.5, kreetNa: 1, uit: 0.18, vast: 20,         // vast: een stem die langer dan zoveel s "speelt" hangt op zijn bestand en telt niet meer
+  bij: 4,                                           // zo dichtbij (in Amir) telt wie in de stad staat
+  ander: /\/(sounds\/(arenameester\/(?!publiek)|duka\/(?!klap)|shani\/|jeradi\/|stadswacht\/|kelder\/(jalusi|jeradi|kivuli)|kivuli\/lach|jasusi_(dadels|groet))|design\/tutorial\/stem\/)/,
+  amir: /\/(sounds\/(ahhit|amirpijn\d|stopit|comeonthen|igotyourafiki|tausouldrest|dontneedthis)|music\/(iamtheking|iamamir|iamamirfatherson|hellomyfriend|ikill|protectinnocent|godsforsaken))\.mp3/
+};
+var spraakNu, spraakAmir, spraakEind = -1e9;         // wie er nu praat (element, sinds wanneer), wat Amir nu zegt, en wanneer de laatste ander klaar was (var: geluidAan loopt al eerder)
+function spraakVolg(a){ a.addEventListener('play', spraakBegint); a.addEventListener('pause', spraakStopt); a.addEventListener('ended', spraakStopt); a.addEventListener('error', spraakStopt); }
+function spraakBegint(e){
+  const a = e.target, src = a.currentSrc || a.src; if (a.muted || a.paused) return;   // muted: het stille startje van geluidOntgrendel
+  if (SPRAAK.ander.test(src)){ if (a.volume > 0){ spraakNu.set(a, performance.now()); amirValStil(); } }
+  else if (SPRAAK.amir.test(src)){ if (anderPraat()) a.pause(); else spraakAmir.add(a); }
+}
+function spraakStopt(e){ const a = e.target; spraakAmir.delete(a); if (spraakNu.delete(a)) spraakEind = performance.now(); }
+function anderPraat(){
+  const nu = performance.now(); let ja = false;
+  for (const [a, t] of spraakNu) if (a.paused || a.ended || a.error || nu - t > SPRAAK.vast * 1000){ spraakNu.delete(a); spraakEind = nu; } else ja = true;   // net klaar, voor zijn ended binnen is: de rust begint nu
+  if (ja || mtPraatNu() || gidsStemBezig()){ spraakEind = nu; return true; }
+  return false;
+}
+function anderStil(s){ return !anderPraat() && performance.now() - spraakEind >= s * 1000; }
+function amirValStil(){                              // een ander begint: wat Amir nog zei zakt weg
+  for (const a of spraakAmir){
+    spraakAmir.delete(a);
+    const v = a.volume, t0 = performance.now(), stap = setInterval(() => {
+      const k = 1 - (performance.now() - t0) / (SPRAAK.uit * 1000);
+      if (k > 0 && !a.paused){ a.volume = v * k; return; }
+      clearInterval(stap); a.pause(); a.volume = v;
+    }, 20);
+  }
+}
+// kan er zo iemand iets gaan zeggen? Ruim genomen: liever een zin van Amir minder dan eentje door een ander heen
+function spraakKomt(){
+  if (!running || !level) return false;
+  if (mentorAan() || misVensterAan() || sceneMuzWil()) return true;   // de gids in de lessen, Jeradi die voorleest, Duka met Kovu en het amulet van Shani
+  const x = playerX(), A = CHAR_H * nowScale(), b = binnenBij(x), dicht = q => q != null && Math.abs(q - x) < SPRAAK.bij * A;
+  if ((b && b.winkel) || vhkNu(x)) return true;      // een winkel, of een kelder met volk
+  if (shaniVarVol() > 0 || (jer.plek && jerVol() > 0) || (mt && mt.stem) || mtBij() || (am && (am.zegT > 0 || dicht(am.px)))) return true;
+  return ((!sandbox && level.stadswachten) || []).some(q => dicht(q.x));
+}
+function amirRuim(){ return anderStil(SPRAAK.na) && !spraakKomt(); }   // er praat geen gids of NPC, net niet en zo niet
+function amirMagZeggen(){ return !amirZwijg() && amirRuim(); }   // voor een zin; een kreet kijkt alleen naar amirZwijg, een strijdkreet (playKing) alleen naar amirRuim
 // Twee zinnen op een moment: "Come on, then!" bij een Multi Kill (de vierde kill van een reeks, een keer per reeks) en "I got you,
 // rafiki!" als hij een teamgenoot terughaalt (het symbool, Silver Pride, de Bennu-veren). Die laatste hoort iedereen, ook de dode.
 // Ze zijn aangemeld als gesproken zin, dus zijn eigen kreten zwijgen zolang; wat hij al riep breekt hij ervoor af (amirZeg).
@@ -86985,7 +87035,7 @@ const AMIR_ZEG = { komop: { wacht: 0.35, vol: 1 }, rafiki: { wacht: 0.15, vol: 1
 const amirZegSnd = { komop: praatStem(banStemmen('sounds/comeonthen.mp3', 1)), rafiki: praatStem(banStemmen('sounds/igotyourafiki.mp3', 1)) };
 function amirZeg(k){
   setTimeout(() => {
-    if (!wantSound || !running || (k === 'komop' ? dead || amirZwijg() : praatBezig())) return;   // een baas of een ander gaat voor
+    if (!wantSound || !running || (k === 'komop' ? dead || !amirMagZeggen() : praatBezig() || !anderStil(SPRAAK.kreetNa))) return;   // een baas of een ander gaat voor
     for (const a of raakSnd) a.pause();
     rustSnd.pause(); voices.forEach(v => v.pause());
     raakKoel = Math.max(raakKoel, 1.8);
@@ -87022,12 +87072,12 @@ function vijandDood(baas, wie){
   kbKill(wie);                                     // het Kill Book: zijn bladzijde, en soms zijn guide (KB)
   goudKill(wie);                                   // een goudstuk per kill, in een level met goud: hij vliegt uit wie naar de teller (zie "goud dat vliegt")
   if (!baas && Math.random() * DOOD_KANS >= 1) return;
-  if (!baas && amirZwijg()) return;                // niet midden in een baasgevecht of een zin van een ander
+  if (!baas && !amirMagZeggen()) return;           // niet midden in een baasgevecht of een zin van een ander
   let wacht = 0;
   const zeg = () => {
     if (!wantSound || dead || !running) return;
-    if (!baas && (!rustSnd.paused || amirZwijg())) return;   // hij is nog bezig met de vorige, of een ander praat
-    if (baas && praatBezig()){                     // de baas zegt zijn laatste woorden: wacht tot hij uitgepraat is
+    if (!baas && (!rustSnd.paused || !amirMagZeggen())) return;   // hij is nog bezig met de vorige, of een ander praat
+    if (baas && (praatBezig() || !anderStil(SPRAAK.na))){   // de baas zegt zijn laatste woorden: wacht tot hij uitgepraat is, en nog even
       if ((wacht += 0.2) < 8) setTimeout(zeg, 200);
       return;
     }
@@ -113960,9 +114010,11 @@ bg.addEventListener('error', () => {
 document.getElementById('thrust').addEventListener('error', () => console.warn('music/spearthrust.mp3 ontbreekt'));
 
 const voices = ['voice1','voice2','voice3','voice4','voice5','voice6','voice7'].map(id => document.getElementById(id));
-let kingTimer = null, kingStart = null, recent = [];
-function playKing(){
-  if (!wantSound || Object.values(amirZegSnd).some(k => k.pool.some(a => !a.paused && !a.ended))) return;   // niet door zijn eigen zin heen (amirZeg)
+for (const v of voices) spraakVolg(v);
+const KING = { eerst: 5, om: 19, weer: 0.5 };       // de eerste na zoveel s, dan om de zoveel s; praat er een ander of kan dat zo, dan kijkt hij om de weer s of het stil is
+let kingTimer = null, recent = [];
+function playKing(){                                // geeft true als hij iets zei
+  if (!wantSound || !amirRuim() || [...raakSnd, rustSnd, neeSnd, ...Object.values(amirZegSnd).flatMap(k => k.pool)].some(a => !a.paused && !a.ended)) return false;   // niet door een ander heen (SPRAAK) en niet door zijn eigen zin
   const pool = voices.map((_, k) => k).filter(k => recent.indexOf(k) === -1);
   const pick = pool.length ? pool : voices.map((_, k) => k);
   const i = pick[Math.floor(Math.random() * pick.length)];
@@ -113971,18 +114023,14 @@ function playKing(){
   const v = voices[i];
   v.currentTime = 0; v.volume = 1;
   v.play().catch(() => {});
+  return true;
 }
 function startKing(){
-  if (kingTimer || kingStart) return;
-  kingStart = setTimeout(() => {               // first one after 5s
-    playKing();
-    kingTimer = setInterval(playKing, 19000);  // then every 19s
-  }, 5000);
+  if (kingTimer) return;
+  const straks = s => { kingTimer = setTimeout(() => straks(playKing() ? KING.om : KING.weer), s * 1000); };
+  straks(KING.eerst);
 }
-function stopKing(){
-  clearTimeout(kingStart); clearInterval(kingTimer);
-  kingStart = null; kingTimer = null; voices.forEach(v => v.pause());
-}
+function stopKing(){ clearTimeout(kingTimer); kingTimer = null; voices.forEach(v => v.pause()); }
 
 // ---- kaarslicht: de startfoto van onderen belicht ----
 // De foto achter het startscherm (design/menu/held.jpg, als achtergrond van .startart) wordt

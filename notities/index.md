@@ -262,6 +262,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | donker met gaten: de diepe nacht (`stad_diepnacht`) waar alleen de fakkels en de ramen licht geven | `donkerGatenNa`, `fakkelLichten`, `gaten` | notities/fakkel.md |
 | personages, dorpsdecor | `VILLAGE` | notities/wegwijzers.md |
 | Amir zegt er iets van als hij geraakt wordt | `SFX_RAAK`, `playRaak()` | notities/geluid.md |
+| Amir laat de gids en NPC's uitpraten, met rust ervoor en erna; een nieuwe stem | `SPRAAK`, `spraakKomt`, `amirRuim`, `amirMagZeggen` | notities/geluid.md |
 | Amir zegt iets als een vijand sterft | `SFX_RUST`, `vijandDood(baas)`, `DOOD_KANS` | notities/geluid.md |
 | stap voor stap leren spelen | `tutorial` | notities/wegwijzers.md |
 | de tutorial The First Hunt: een mentor (de gids, de Mkuki-ranger met eigen animaties over het opgenomen spoor; zonder gids.json de omgekleurde Amir) die voordoet en wacht, een tekstwolk met toetsen, een fade terug na een val en een race; een knop onder Rites of the Hunt (Single Player) met "Start here" tot hij uitgespeeld is | `TUT_1`, `TUT_LEVELS`, `btnRites`, `menuRites`, `btnTutorial`, `tutKnopToon`, `MENTOR`, `mentorUpdate`, `mentorTeken`, `mentorWolkTeken`, `mentorTaak`, `keuzeVak`, `mentorVal`, `mentorOpname`, `GIDS`, `gidsTeken`, `gidsFx` | notities/tutorial.md |
