@@ -38,7 +38,7 @@ het spel zelf niet), de functies beginnen met `vh`. De haven (Stad 27, `notities
   Vanaf een dak schoven de lagen daar toch uit elkaar. Daarom staan sinds 2-1-2027 (Tom: nergens in de map een leeg stuk) onder de hele laag `ver` twee doorlopende rijen muren (`VHA.wijk`),
   die met die laag meeschuiven. `node tools/kofara_verte_test.js` loopt de straat op elke hoogte af en telt wat er nog van het vlak te zien is (`--kaart toren`, `--stad24`, `--scherm`). Draai hem na elke wijziging aan `VHA`.
   Achter de huizen van `voor` loopt de pleinmuur door tot op de straat, anders zie je in een steeg een leeg vlak.
-  Geef een huis dat je door een smalle steeg ziet geen geverfde plint: je ziet dan alleen een kleurvlak dat recht ophoudt op de rand van het huis (2-1-2027, huis op -16,575).
+  Geef een huis dat je door een smalle steeg ziet geen geverfde plint: je ziet dan alleen een kleurvlak dat recht ophoudt op de rand van het huis (2-1-2027, huis op -16,575). Ook de blauwe plint aan de overkant van de hof is weg (`overkant`, huis op 5,45).
 - **De grond en de brug (26-12-2026).** De hofvloer en de tweede hof zijn het loopvlak van `design/stad/straat.png`, met dezelfde brokkelrand en
   daaronder de aardlagen (`hof/hof_onder`, laag 9,9, na de gewone ondergrond). De verfvlekken rond de putten zitten in de vloerplaten: schuif je een put,
   maak ze dan opnieuw. De rand van de brug (`brug/brug_band`, laag 11,1) ligt over de brokkelrand van de straat. Onder elke poot van de verftoren en
