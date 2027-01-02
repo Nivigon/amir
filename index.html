@@ -91867,7 +91867,7 @@ function mpcKooiDeukVanGast(m){
 // wel langs hem rollen, dat is je raam.
 const KOOI_ROL = { extra: 140 };   // de snelle slag na een rol reikt zoveel verder (canvas-px maal zijn schaal): je rol stuit op de buitenkant van de kooi, net voorbij zijn gewone klap
 function kooiRolTegen(s, kbox, nbox, pbox, kTik){
-  if (dead || s.vers || s.state === 'recovery' || !kooiZelfdeHoogte(s)) return;   // vers: net verschenen, daar rol je doorheen (kooiVersStap)
+  if (dead || s.vers || s.state === 'recovery' || !kooiZelfdeHoogte(s)) return;   // vers: net verschenen, daar ga je zo doorheen (kooiVersStap)
   const raakt = b => b && pbox.r > b.l && pbox.l < b.r && pbox.b > b.t && pbox.t < b.b;
   if (!raakt(kbox) && !raakt(nbox)) return;
   const weg = playerX() >= s.x ? 1 : -1;               // van hem af
@@ -91927,28 +91927,14 @@ function kooiRolSlag(s, weg){
   if (s.state === 'duw' && !mpRustAan(s)){ s.face = weg; kooiSet(s, 'smash'); s.snel = true; s.rolRaak = true; }
   else if (s.state === 'smash' && s.frame < KOOI.impact){ s.snel = true; s.rolRaak = true; }
 }
-// een verse kooiman (Tom, 2-1-2027): in zijn spawnrust (mpRustAan) loop je niet door hem heen, maar rol je er wel doorheen, zonder schade.
-// s.vers gaat met de stand mee, zodat een gast hetzelfde merkt. Zet hij direct na de rust zijn eerste slag in, dan geldt het door tot de
-// klap: anders deed zijn lijf vanaf het eerste beeld pijn, zonder waarschuwing. De klap zelf raakt gewoon
+// een verse kooiman (Tom, 2-1-2027): hij verschijnt met zijn kooi nog op de grond en raapt haar in zijn spawnrust (MPC.spawnRustElite) op, met de
+// beelden van zijn herstel (mpcNaMaak zet hem erin). Zolang loop, sprint en rol je zo door hem heen, zonder schade. De kooi dekt hem al wel
+// (kooiOpen), anders was hij haar bij elke eerste klap meteen kwijt. s.vers gaat met de stand mee, zodat een gast hetzelfde merkt. Zet hij direct
+// daarna zijn eerste slag in, dan geldt het door tot de klap: anders deed zijn lijf vanaf het eerste beeld pijn, zonder waarschuwing. De klap raakt gewoon
 function kooiVersStap(s){
-  if (s.mpVersUit) return;
-  if (mpRustAan(s)){ s.vers = true; return; }
-  if (!s.vers) return;
-  if (s.state === 'smash' ? s.frame < KOOI.impact : !s.mpVersNa){ s.mpVersNa = true; return; }   // mpVersNa: een beeld speling, in dat beeld zet hij de slag in
-  s.vers = false; s.mpVersUit = true;
-}
-// na het lopen, ieder voor zijn eigen Amir: niet dichter bij een verse kooiman dan zijn kooi reikt. Stond je al dichterbij (hij komt uit de deur
-// waar jij staat), dan word je niet geduwd, maar kom je ook niet dichterbij; van hem af mag altijd. In de lucht niet boven een ravijn vastzetten
-function kooiVersKlem(){
-  for (const s of kooimannen){
-    if (!s.vers || !kooiMetKooi(s)){ s._klemO = null; continue; }
-    const o = world - s.x, L = KOOI_DUEL.slagBereik * kooiScale(), v = s._klemO;
-    s._klemO = o;
-    if (v == null || v === 0 || rol || rolW || dead || fell || Math.abs(ph - (s.base || 0)) > KOOI_LIJF.hoog * kooiScale()) continue;
-    const min = Math.min(L, Math.abs(v)), k = Math.sign(v);
-    if (o * k >= min || (!onGround && gatOp(s.x + k * min, ph))) continue;
-    world = s.x + k * min; s._klemO = k * min;
-  }
+  if (!s.vers || mpRustAan(s) || s.state === 'recovery' || (s.state === 'smash' && s.frame < KOOI.impact)) return;
+  if (s.state !== 'smash' && !s.mpVersNa){ s.mpVersNa = true; return; }   // mpVersNa: een beeld speling, in dat beeld zet hij de slag in
+  s.vers = false;
 }
 // Co-op, bij de host: gast m.p rolde tegen deze kooiman aan
 function mpcKooiRolVanGast(m){
@@ -92300,7 +92286,7 @@ function kooiKanSlaan(s, gap, plats){
 }
 // ligt hij open? Alleen in het herstel, en in de laatste hold van de smash (daar hangt hij al
 // gebukt over de kooi; die hold loopt in het herstel over)
-function kooiOpen(s){ return s.state === 'recovery' || (s.state === 'smash' && s.frame >= 30); }
+function kooiOpen(s){ return (s.state === 'recovery' && !s.vers) || (s.state === 'smash' && s.frame >= 30); }
 // De klap van de kooi op de grond: het geluid sounds/kooiklap.mp3 (begint meteen, zonder stilte vooraf; andere zware dingen: sounds/zwareplof.mp3), met het
 // volume naar afstand (zachter naarmate hij verder van Amir staat, nooit onder `min`). Een paar
 // stemmen zodat twee kooimannen die vlak na elkaar neerkomen elkaar niet afsnijden. Via geluidAan
@@ -92508,7 +92494,7 @@ function updateKooiman(s, dt, plats, cliff){
   }
 
   if (s.state === 'recovery'){                        // het strafvenster: traag herstel, hij ligt open
-    kooiAnim(s, dt);
+    if (!s.vers || s.t >= MPC.spawnRustElite.kooiman - KOOI.n.recovery / KOOI.fps) kooiAnim(s, dt);   // net verschenen: eerst even gebukt bij zijn kooi op de grond, dan raapt hij haar op, samen de spawnrust (kooiVersStap)
     if (s.klaar) kooiSet(s, s.duel ? 'duw' : 'drag'); // duel: terug naar het duwen; de gewone kooiman gaat weer slepen
     return;
   }
@@ -110137,7 +110123,6 @@ function loop(now){
   arnKlem();                                     // de arena: niet verder dan onder de boog van een zijpoort (ARN)
   flStap(dt);                                    // Five Lives: de start, de randen, de takel en de rondes (FL)
   wachtGalKlem();                                  // de wakkere wacht op de galerij: niet langs hem (WACHT.galerij)
-  kooiVersKlem();                                // niet door een kooiman heen lopen die net verschijnt (kooiVersStap)
   arnVijandKlem();                               // en in Co-op ook de vijanden niet (ARN_COOP)
   aanvKlem();                                      // niet langs het dichte hek van een eindpoort (zie "de aanvoerder")
   fcProefStap(dt);                                 // Test 116: de vijanden om de beurt (FC_PROEF)
@@ -130761,7 +130746,7 @@ const MPC = {
   hz: 20,                   // standberichten van de vijanden per seconde (via het relais PVP_RELAY.hz)
   sleutel: 1,               // elke zoveel seconden alle velden opnieuw, niet alleen wat veranderd is
   deurOpen: 1.6,            // zo lang staat een deur open na de vijand, dan valt hij dicht
-  spawnRustElite: 1,        // en voor de kooiman en elke elite (mpcRustVan): zo lang (Tom, 2-1-2027)
+  spawnRustElite: { kooiman: 1.2, reinier: 1.5, nando: 1.5, joyembe: 1, garde: 1 },   // en voor de kooiman en de elites (mpcRustVan, Tom 2-1-2027): wie het hardst slaat geeft je het langst
   spawnRust: 0.5,           // zo lang begint een verse vijand geen aanval: hij mag naast je opduiken, maar niet meteen uithalen (mpRustAan)
   lijkWeg: 5,               // een dode vijand is na zoveel seconden weg, met een wolkje stof (mpcLijkStap); de gast volgt de lijst van de host
   dubbel: 0.25,             // de gast meldt een treffer op dezelfde vijand hooguit zo vaak
@@ -132977,10 +132962,10 @@ function mpcSpawn(sp){
   if (plek && plek.na) plek.na();
 }
 // wat elke nieuwe vijand van Co-op meekrijgt: zijn soort, of hij moeilijk is, en de spawnrust
-function mpcRustVan(sp){ return sp.k === 'kooiman' || sp.k === 'joyembe' || MPC_ELITES.includes(sp.k) || (sp.k === 'bandiet' && sp.hard) ? MPC.spawnRustElite : MPC.spawnRust; }   // joyembe: ook zijn wachten; de moeilijke bandiet is de elite-garde
+function mpcRustVan(sp){ return MPC.spawnRustElite[sp.k === 'bandiet' && sp.hard ? 'garde' : sp.k] || MPC.spawnRust; }   // joyembe: ook zijn wachten; garde: de elite-bandiet (bandiet met hard)
 function mpcNaMaak(o, sp, deur){
   const rustTot = performance.now() + mpcRustVan(sp) * 1000;
-  for (const e of (Array.isArray(o) ? o : [o])){ e.mpSoort = e.lw ? 'schildman' : sp.k; e.mpHard = sp.hard; e.mpRustTot = rustTot; if (deur && deur.balkon) e.mpBalkon = true; }
+  for (const e of (Array.isArray(o) ? o : [o])){ e.mpSoort = e.lw ? 'schildman' : sp.k; e.mpHard = sp.hard; e.mpRustTot = rustTot; if (sp.k === 'kooiman'){ kooiSet(e, 'recovery'); e.vers = true; } if (deur && deur.balkon) e.mpBalkon = true; }
 }
 // het balkon hoog in het middenhuis: de nis van stadBalkonMaat, in wereld-x en hoogte
 function mpcBalkonMaat(sc){
