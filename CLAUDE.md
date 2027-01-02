@@ -17,7 +17,7 @@ Dit document is bewust kort. De details staan in `notities/`: lees alleen de not
 - Een level is een gewoon object. Amir loopt naar links, dus `x` is negatief en loopt op. De velden: `notities/levels.md`.
 
 Op schijf: `karakters/` (Amir en de mensen), `enemies/`, `design/` (decor, achtergronden), `klein/` (dezelfde mappen op
-halve grootte), `items/`, `music/`, `sounds/`, `tools/` (scripts), `notities/` (documentatie), `sw.js` en
+halve grootte), `snij/` (dezelfde sprites zonder lege rand, gemaakt door een script; het spel laadt die: `notities/snijden.md`), `items/`, `music/`, `sounds/`, `tools/` (scripts), `notities/` (documentatie), `sw.js` en
 `offline-assets.json` (de webapp). Goedgekeurde Grok-bronnen staan in een `bron/`-map naast het asset.
 
 ## Draaien en testen

@@ -4,6 +4,7 @@
 
 Welk script draai je na welke wijziging:
 
+- **De bijgesneden versies** (`snij/`, notities/snijden.md) maakt `gen-offline-manifest.py` vanzelf: het spel laadt die, dus sla dat script nooit over na een nieuwe of vervangen sprite.
 - **Sprites toegevoegd, vervangen of weggehaald** → `python3 tools/gen-klein.py` en daarna
   `python3 tools/gen-offline-manifest.py` (in die volgorde). Het eerste print de lijst voor
   `KLEIN_FAM`, het tweede werkt de offline-download bij, inclusief de arena-set (`ARENA_MAPPEN` en

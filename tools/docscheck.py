@@ -22,6 +22,7 @@ import importlib
 import decor_webp, figuur_palet
 
 gen_offline = importlib.import_module('gen-offline-manifest')
+gen_snij = importlib.import_module('gen-snij')
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -140,6 +141,8 @@ def check_lijst(tegen):
         return
     J = json.loads(lees('offline-assets.json'))
     lijst = dict(zip(J['assets'], J['hashes']))
+    for n in gen_snij.controle(sorted(namen)):
+        fout.append(f'{n}: de bijgesneden versie in snij/ is nog van het oude plaatje (het spel laadt die), draai python3 tools/gen-offline-manifest.py')
     for n in sorted(namen):
         if n not in lijst:
             continue

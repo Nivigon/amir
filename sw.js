@@ -97,6 +97,7 @@ const SHELL = [
   './manifest.webmanifest',
   './offline-assets.json',
   './ravijn/ravijn-effect.js',
+  './snij/maten.js',                // de plek van elke bijgesneden sprite (SNIJ); hoort bij de html, dus ook altijd de nieuwste
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -129,7 +130,7 @@ function runtimeFout(err) {
 // dan niet, en de schildbandiet (de enige die zijn json pas bij het eerste gebruik ophaalt) kwam
 // niet binnen. De bestandslijst zelf blijft network-first, die moet juist vers zijn.
 const isAsset = (url) =>
-  /\.(png|jpe?g|webp|webm|mp3|json)$/i.test(url.pathname) && !/\/offline-assets\.json$/.test(url.pathname);
+  /\.(png|jpe?g|webp|webm|mp3|json)$/i.test(url.pathname) && !/\/(offline-assets|versie)\.json$/.test(url.pathname);   // versie.json: tools/site_bouwen.py
 const isFontHost = (url) =>
   url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com';
 
@@ -360,6 +361,10 @@ async function rangeFromCache(req) {
 // de nieuwe versie er de volgende keer wel staat.
 const NET_WACHT = 3000;
 
+// Cloudflare stuurt /index.html door naar / (en /verhuis.html naar /verhuis). Een browser weigert een doorgestuurd antwoord
+// van een service worker bij het openen van een pagina, dus dan maken we er een gewoon antwoord van.
+const zonderOmweg = (res) => (res && res.redirected ? new Response(res.body, { status: res.status, statusText: res.statusText, headers: res.headers }) : res);
+
 async function networkFirst(event, cacheName) {
   const req = event.request;
   const cache = await caches.open(cacheName);
@@ -367,8 +372,8 @@ async function networkFirst(event, cacheName) {
   // Bij een navigatie liever het spel uit de cache dan een foutpagina.
   const uitCache = async () => {
     const hit = await cache.match(req, { ignoreVary: true });
-    if (hit) return hit;
-    if (req.mode === 'navigate') return (await cache.match('./', { ignoreVary: true })) || cache.match('./index.html', { ignoreVary: true });
+    if (hit) return zonderOmweg(hit);
+    if (req.mode === 'navigate') return zonderOmweg((await cache.match('./', { ignoreVary: true })) || await cache.match('./index.html', { ignoreVary: true }));
     return undefined;
   };
 
@@ -379,7 +384,9 @@ async function networkFirst(event, cacheName) {
   // cache loopt op de achtergrond door. Eerst wachtte de race hieronder op het bewaren van het hele bestand (ruim
   // 2 MB ingepakt), en op een trage lijn won de oude versie uit de cache het dan van NET_WACHT, ook als de server
   // allang een nieuwere had gestuurd. Dat was de oude datum linksboven na een gewone herlaad.
-  const net = fetch(req.mode === 'navigate' ? new Request(req.url, { cache: 'no-cache' }) : req).then((res) => {
+  // snij/maten.js hoort bij de sprites van nu, dus ook die niet uit de HTTP-cache.
+  const net = fetch(req.mode === 'navigate' || req.url.endsWith('/snij/maten.js') ? new Request(req.url, { cache: 'no-cache' }) : req).then((ruw) => {
+    const res = zonderOmweg(ruw);
     if (res && res.ok) event.waitUntil(cache.put(req, res.clone()).catch(runtimeFout));
     return res;
   });
@@ -436,13 +443,18 @@ self.addEventListener('message', (event) => {
  * klein/ begint. Het spel hoeft hier dus niets over door te geven behalve welke
  * set het speelt, en een nieuwe familie in gen-klein.py werkt vanzelf mee.
  */
+// Een bijgesneden sprite (snij/, tools/gen-snij.py) staat in de lijst in plaats van zijn volle plaatje: voor de set en het
+// deel telt het pad van dat plaatje.
+const zonderSnij = (rel) => (rel.indexOf('snij/') === 0 ? rel.slice('snij/'.length).replace(/\.\d+_\d+_\d+_\d+\.png$/, '.png') : rel);
 function voorSet(assets, set, grootOok = []) {
   if (!set) return assets;
   const klein = new Set();
-  for (const rel of assets) {
+  for (const r of assets) {
+    const rel = zonderSnij(r);
     if (rel.indexOf('klein/') === 0) klein.add(rel.slice('klein/'.length));
   }
-  return assets.filter((rel) => {
+  return assets.filter((r) => {
+    const rel = zonderSnij(r);
     const isKlein = rel.indexOf('klein/') === 0;
     if (set === 'groot') return !isKlein;
     // de kleine set: de halve versies, van de rest alles waar er geen van is, en wat het spel altijd groot vraagt
@@ -456,7 +468,8 @@ function voorDeel(manifest, deel, soorten) {
   // 'spel': alles behalve wat alleen in testlevels zit (manifest.alleenTest), voor wie geen designer is
   if (deel === 'spel') {
     const test = manifest.alleenTest || [];
-    return manifest.assets.filter((rel) => {
+    return manifest.assets.filter((r) => {
+      const rel = zonderSnij(r);
       const kaal = rel.indexOf('klein/') === 0 ? rel.slice('klein/'.length) : rel;
       return !test.some((p) => kaal.indexOf(p) === 0);
     });
