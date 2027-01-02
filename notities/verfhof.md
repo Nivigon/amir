@@ -35,6 +35,8 @@ het spel zelf niet), de functies beginnen met `vh`. De haven (Stad 27, `notities
   zijn laag en het uitzicht (`vhaBeeld`, `vhaTint`). Een laag schuift trager dan de straat (`par`), en daarom hoort hij bij een venster: de opening tussen twee
   gebouwen (`VHA.vensters`). Staat de camera op `mid`, dan klopt het met de norm. Links van het laatste huis toont een venster alleen de laag `savanne` (rotsreuzen en acacia's), met onder de horizon een verloop van lucht naar zand (anders zie je van het balkon een vlakke lichte balk). `tussen` staat vast aan de straat. Geen paleis.
   Onder de moskee staat in de laag `midden` geen huis; daar sluit een wazige `pleinwand` het gat, anders zie je de nevel als een effen blauw vlak (29-12-2026).
+  Vanaf een dak schoven de lagen daar toch uit elkaar. Daarom staan sinds 2-1-2027 (Tom: nergens in de map een leeg stuk) onder de hele laag `ver` twee doorlopende rijen muren (`VHA.wijk`),
+  die met die laag meeschuiven. `node tools/kofara_verte_test.js` loopt de straat op elke hoogte af en telt wat er nog van het vlak te zien is (`--kaart toren`, `--stad24`, `--scherm`). Draai hem na elke wijziging aan `VHA`.
   Achter de huizen van `voor` loopt de pleinmuur door tot op de straat, anders zie je in een steeg een leeg vlak.
 - **De grond en de brug (26-12-2026).** De hofvloer en de tweede hof zijn het loopvlak van `design/stad/straat.png`, met dezelfde brokkelrand en
   daaronder de aardlagen (`hof/hof_onder`, laag 9,9, na de gewone ondergrond). De verfvlekken rond de putten zitten in de vloerplaten: schuif je een put,

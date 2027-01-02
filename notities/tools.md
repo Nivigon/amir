@@ -432,6 +432,11 @@ node tools/makertest.js --alleen rij   alleen de controles waarvan de naam dit b
 node tools/makertest.js --shots map    daarna een schermafdruk van de Maker en van de Test
 ```
 
+## Lege stukken in de achtergrond van Kofara: tools/kofara_verte_test.js
+
+`node tools/kofara_verte_test.js [--kaart toren | --stad24] [--scherm 1280x800] [--stap 120] [--foto <map>]`: kleurt het effen vlak onder de verte fel paars, zet
+Amir op de hele straat op elke hoogte en telt wat er van dat vlak te zien is. Draai hem na een wijziging aan `VHA` (`notities/verfhof.md`).
+
 ## Lucht tussen de huizen: tools/stadlucht.js
 
 Met `stad.achterTot` houden de rijen huizen in de verte op een grens op, en links daarvan is lucht (Ishmul). Dit

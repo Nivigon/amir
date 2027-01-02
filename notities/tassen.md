@@ -1,12 +1,14 @@
 # De tassen (bag upgrades)
 
+**Sinds 2-1-2027 heeft elke tas 2 plekken meer, ook zonder tas** (Tom: "zet alles maar op plus 2"): 4, 6, 8, 10, 12 en 14, de prijzen bleven gelijk.
+
 Status (20-12-2026): ingebouwd; het nieuwe tasscherm op 21-12-2026. Kop in de HTML: `// de tas (de inventory, zie notities/tassen.md)` in "het gif" (`TASSEN`,
 `TAS`, `invMax`), `// ---- het tasscherm: de opengeklapte tas` (`invUIToon`, `invTasToon`, `invQsToon`, `invTekst`, `invKaartStap`) en
 `// ---- de drop van het Hunter's Pack` na de baaskist (`TASDROP`). Proeven: `node tools/nieuw_test.js` (nieuw in de tas), `node tools/tassen_test.js`
 (sandbox: elke tas met zijn laag en kolommen, de itemvakjes 1, 2 en 3 koppelen, de uitrusting, de omzetting, de winkel, Equip, E, de knikkerzakken) en
 `node tools/mptest.js --tassen --spelers 2` (Co-op); het Duel zit in `--duel --duelwinkel`.
 
-**De vijfde tas, het Caravan Pack (12 plekken), is op 22-12-2026 ingebouwd**: zie "Het Caravan Pack" hieronder. Het ontwerp en de
+**De vijfde tas, het Caravan Pack (nu 14 plekken), is op 22-12-2026 ingebouwd**: zie "Het Caravan Pack" hieronder. Het ontwerp en de
 bronnen: `design/tas_ui/caravan_pack.md`.
 
 ## Het tasscherm (ontwerp en bouw 21-12-2026)
@@ -19,8 +21,8 @@ opdracht, de bronnen en de voorbeelden: **`design/tas_ui/README.md`**. Bij de bo
 een smal houten paneel rechts naast de tas (`.invpaneel`), met de speren of stokken, de uitrusting en Spear settings.
 
 - **De tas** (`invTasToon`, `TASSEN[..].ui`): de laag (`#invlaag`, `ui.laag`) achter de basistas (`.invbasis`), elk met zijn
-  breedte (`ui.w`, px bij een beeld van 720 hoog), zijn kolommen (`ui.breed`: geen tas 2, Cloth Bundle 4, Ochre Pouch 3,
-  Trader's Sack 5 en 3, Hunter's Pack 5, Caravan Pack 4; `tasKolommen`, een laatste rij die niet vol is staat in het midden), en hoe de laag
+  breedte (`ui.w`, px bij een beeld van 720 hoog), zijn kolommen (`ui.breed`: geen tas 4, Cloth Bundle 3, Ochre Pouch 4,
+  Trader's Sack 5, Hunter's Pack 4, Caravan Pack 5, 5 en 4; `tasKolommen`, een laatste rij die niet vol is staat in het midden), en hoe de laag
   ligt (`lw` breedte, `top` en `x` in de breedte van de tas; meet ze na op de mock-up in `voorbeelden/`). Steekt een laag hoog
   uit (de Trader's Sack, `top` -0.22), dan schuift de tas omlaag (`--lmarge`), zodat de zak goed te zien is. Meer rijen dan er passen (de bijl, het briefje en het pack tellen geen plek, een amulet wel) maken de tas
   hoger (`INV_TAS`). Een tas kan een eigen open tas hebben (`ui.basis`, anders `TAS_BASIS`) en zijn laag over de tas heen in
@@ -51,18 +53,18 @@ een smal houten paneel rechts naast de tas (`.invpaneel`), met de speren of stok
 
 ## Hoe het werkt
 
-- **`TASSEN`**: de rij tassen, `[0]` is geen tas (2 plekken). `K.tas` (in `mpKoop()`, ieder het zijne) is de plek in die
+- **`TASSEN`**: de rij tassen, `[0]` is geen tas (4 plekken). `K.tas` (in `mpKoop()`, ieder het zijne) is de plek in die
   rij: 0 geen, 1 Cloth Bundle, 2 Ochre Pouch, 3 Trader's Sack, 4 Hunter's Pack, 5 Caravan Pack. `tasNiveau()`, `tasNu()`, `invMax()`
-  (de plekken van je tas). Buiten de winkelstaten geldt `tasLos`, alleen in de sandbox; in een gewoon level heb je 2.
+  (de plekken van je tas). Buiten de winkelstaten geldt `tasLos`, alleen in de sandbox; in een gewoon level heb je 4.
 - **De winkel** (`MPC_WINKEL` 'tas', Co-op en het Duel): naam, prijs, uitleg en plaatje (`tasBeeld`, `wkkBeeldSrc`,
   `mpcBeeld`) volgen de volgende tas (`tasVolgende`, te koop t/m `TAS.winkel`). Na de Trader's Sack: "The biggest bag for
   sale. A bigger one is found, not bought." (`mpcWinkelHeb`, `mpcWinkelNiet`). Een koop zet `K.tas` een hoger en vervangt
   zo de vorige tas; `mpcWinkelKoop` kopieert het artikel voor de koop, zodat Undo en de melding de gekochte naam houden.
   Undo kan als alles in de vorige tas past. Niet te verkopen (`MPC_VERKOOP_NOOIT`). Het Duel houdt `K.tas` over de rondes
   (`pvp.dw.koop`), Co-op over de episode (`C.ep.tas0`) en de rejoin.
-- **Oude standen**: een `K.tas` van voor de tassen telde gekochte plekken (2 + n). `mpTerugNaLos` zet zo'n stand (zonder
-  `tasV: 2`) om met `tasVanOud`: de kleinste tas waar alles in past (3 plekken wordt de Cloth Bundle, 5 de Ochre Pouch, 7
-  of 8 de Trader's Sack).
+- **Oude standen**: een `K.tas` van voor de tassen telde gekochte plekken. `mpTerugNaLos` zet zo'n stand (zonder
+  `tasV: 2`) om met `tasVanOud`: de kleinste tas waar alles in past (1 of 2 gekocht wordt de Cloth Bundle, 3 of 4 de Ochre Pouch, 5
+  of 6 de Trader's Sack).
 - Sinds 30-12-2026 staat hier overal het draagscherm in plaats van dit paneel, dat verborgen in de code blijft: `notities/equip-slots.md`.
 - **De uitrusting** (in het paneel naast de tas, zie "Het tasscherm" hierboven): onder de speren (`INV_UITRUST`, `#invuitrust`,
   `invUitrustToon`) een vak per ding dat je draagt, in de stijl van de speerkaarten (`.invspeer.invuit`): de tas en het amulet
@@ -169,7 +171,7 @@ Hunter's Pack `uncommon` (groen, nieuw), het Caravan Pack `rare` (blauw); `epic`
 - **Nog een tas erbij**: een regel in `TASSEN` (met `ding` en `zeld`), een in `TASDROP`, het nummer vooraan in `TASVOND`, en de `ding` in
   `buitLijst`.
 
-## Wat Tom wil (20-12-2026)
+## Wat Tom wil (20-12-2026; de aantallen zijn sinds 2-1-2027 elk 2 hoger)
 
 - Tot **10 plekken**, in **4 stappen** in plaats van per plek. Elke stap is een eigen tas met een naam en een plaatje.
 - De eerste drie koop je in de winkel, op volgorde. De vierde (10 plekken) is **niet te koop: alleen als drop**.
@@ -181,13 +183,13 @@ Hunter's Pack `uncommon` (groen, nieuw), het Caravan Pack `rare` (blauw); `epic`
 
 | | naam (in het spel) | plekken | prijs | hoe | plaatje |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Cloth Bundle | 4 | 15 | winkel | `items/tassen/cloth_bundle.png` |
-| 2 | Ochre Pouch | 6 | 50 | winkel, na de Cloth Bundle | `items/tassen/ochre_pouch.png` |
-| 3 | Trader's Sack | 8 | 100 | winkel, na de Ochre Pouch | `items/tassen/traders_sack.png` |
-| 4 | Hunter's Pack | 10 | geen | alleen als drop | `items/tassen/hunters_pack.png` |
-| 5 | Caravan Pack | 12 | geen | alleen als drop, zeldzamer | `items/tassen/caravan_pack.png` |
+| 1 | Cloth Bundle | 6 | 15 | winkel | `items/tassen/cloth_bundle.png` |
+| 2 | Ochre Pouch | 8 | 50 | winkel, na de Cloth Bundle | `items/tassen/ochre_pouch.png` |
+| 3 | Trader's Sack | 10 | 100 | winkel, na de Ochre Pouch | `items/tassen/traders_sack.png` |
+| 4 | Hunter's Pack | 12 | geen | alleen als drop | `items/tassen/hunters_pack.png` |
+| 5 | Caravan Pack | 14 | geen | alleen als drop, zeldzamer | `items/tassen/caravan_pack.png` |
 
-Elke tas vervangt de vorige (je hebt er een, de grootste die je hebt). Tot 8 plekken kost het samen 165 goud (was 205).
+Elke tas vervangt de vorige (je hebt er een, de grootste die je hebt). Tot 10 plekken kost het samen 165 goud (was 205).
 
 Korte teksten voor in de winkel en de inventory (`TASSEN.tekst`, Tom koos reeks A, 20-12-2026: kort en gewoon):
 
